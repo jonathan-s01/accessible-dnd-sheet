@@ -1,0 +1,1407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="data:,">
+<title>Sheets</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#17211e;--soft:#46554f;--line:#6f7f78;--faint:#d5dcd9;--accent:#125c4a;--on:#fff;--focus:#0a3fb5;--bad:#a11616}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141b18;--ink:#eef4f1;--soft:#b9c8c2;--line:#8b9d95;--faint:#35423d;--accent:#8edcc4;--on:#0b1f19;--focus:#ffd34d;--bad:#ffaba3}
+:root[data-theme=contrast]{color-scheme:dark;--bg:#000;--ink:#fff;--soft:#fff;--line:#fff;--faint:#fff;--accent:#ffeb3b;--on:#000;--focus:#00e5ff;--bad:#ffb3b3}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-bottom:6rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.4 system-ui,sans-serif;overflow-wrap:anywhere}
+:root[data-spacing=wide] body{letter-spacing:.06em;word-spacing:.14em;line-height:1.75}
+header,main{max-width:64rem;margin:auto;padding:0 max(.8rem,env(safe-area-inset-right)) 0 max(.8rem,env(safe-area-inset-left))}
+header{padding-top:max(.2rem,env(safe-area-inset-top))}
+main{padding-bottom:1.5rem}
+button,a,label,input,select{touch-action:manipulation}
+h1,h2,h3{line-height:1.2;margin:0}
+h1{font-size:1.5rem;padding:.5rem 0 .3rem}
+h2{font-size:1.2rem;margin:.7rem 0 .3rem}
+h3{font-size:1rem;margin:.7rem 0 .2rem;color:var(--accent)}
+p{margin:.4rem 0}
+ul{list-style:none;margin:0;padding:0}
+a{color:var(--accent);font-weight:600}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.skip{position:absolute;left:.5rem;top:-10rem;background:var(--accent);color:var(--on);padding:.7rem 1rem;z-index:9}
+.skip:focus{top:.5rem}
+input,select,textarea,button{font:inherit;letter-spacing:inherit;color:inherit;min-height:2.75rem;border-radius:.375rem;max-width:100%}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);padding:.3rem .55rem;width:100%}
+textarea{min-height:7rem;resize:vertical;field-sizing:content;display:block}
+input[type=number]{width:5.5rem}
+input[type=checkbox]{width:1.6rem;height:1.6rem;min-height:0;margin:0;flex:none;accent-color:var(--accent)}
+button{background:var(--bg);border:1px solid var(--accent);color:var(--accent);font-weight:600;padding:.3rem .8rem;cursor:pointer}
+button.main{background:var(--accent);color:var(--on)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:center;justify-content:space-between}
+.top a{padding:.55rem 0;display:inline-block}
+nav ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.4rem),1fr));gap:.3rem}
+nav a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:2.75rem;height:100%;padding:.2rem .3rem;text-decoration:none;border:1px solid var(--faint);border-radius:.375rem}
+nav a[aria-current]{background:var(--accent);color:var(--on)}
+[role=tablist]{display:flex;flex-wrap:wrap;gap:0 .3rem;border-bottom:1px solid var(--line)}
+[role=tab]{border:0;border-bottom:4px solid transparent;border-radius:.375rem .375rem 0 0;padding:.3rem .7rem;color:var(--ink)}
+[role=tab][aria-selected=true]{border-bottom-color:var(--accent);color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,21rem),1fr));gap:.4rem 2rem;align-items:start}
+.wide{grid-column:1/-1}
+.f{min-width:0}
+.line{display:flex;flex-wrap:wrap;gap:.2rem .6rem;align-items:center;justify-content:space-between;min-height:2.75rem}
+.line>label,.line>.lbl{font-weight:600;flex:1 1 6rem;min-width:0}
+.line>input:not([type=number]):not([type=checkbox]),.line>select{flex:1.6 1 10rem;width:auto;min-width:0}
+.val{font-weight:700;font-variant-numeric:tabular-nums;min-width:2.2rem;text-align:right}
+.totals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,10rem),1fr));gap:0 1.4rem}
+.totals li{border-bottom:1px solid var(--faint);padding:.28rem 0}
+.totals .see{display:flex;justify-content:space-between;gap:.5rem}
+.totals .see b{font-size:1.1rem;white-space:nowrap}
+.items li{border-bottom:1px solid var(--faint)}
+.items a{display:block;padding:.6rem 0}
+.items span{color:var(--soft);font-weight:400}
+.items .count{display:flex;flex-wrap:wrap;gap:.3rem .5rem;align-items:center;justify-content:space-between}
+.items .count a,.items .count .open{flex:1 1 8rem}
+.items .open{border:0;text-align:left;padding:.6rem 0}
+.nums{display:grid;gap:.4rem}
+.items+button,.items+.row{margin-top:.7rem}
+.text{max-width:44rem}
+.text p{white-space:pre-wrap}
+.text ul{list-style:disc;padding-left:1.3rem}
+.text table{border-collapse:collapse;display:block;overflow-x:auto}
+.text td,.text th{border:1px solid var(--line);padding:.25rem .5rem;text-align:left;vertical-align:top}
+h4{font-size:1rem;margin:.6rem 0 .1rem}
+summary{cursor:pointer;font-weight:600;min-height:2.75rem;padding:.6rem 0}
+.top button{border:0;padding:.3rem 0;text-decoration:underline}
+.top button[aria-pressed=true]{background:var(--accent);color:var(--on);padding:.3rem .7rem}
+button[aria-pressed=true]{background:var(--accent);color:var(--on)}
+.totals ul:has(button),ul.totals:has(button){display:block}
+.totals li:has(button){display:flex;align-items:center;gap:.7rem;padding:.15rem 0}
+.totals li:has(button) .see{flex:1}
+.big h2{font-size:2rem}.big h3{font-size:1.7rem}
+.big .grid,.big .totals{display:block}
+.big .totals li{font-size:1.75rem;padding:.55rem 0}
+.big .totals .see{flex-wrap:wrap;align-items:center}
+.big .totals .see b{font-size:2.75rem;line-height:1.1;margin-left:auto}
+.big .totals button{font-size:1rem}
+.soft{color:var(--soft)}
+.err{color:var(--bad);font-weight:600}
+.layout{border-top:1px solid var(--line);margin-top:1.2rem}
+#bar{position:sticky;bottom:0;background:var(--bg);border-top:2px solid var(--accent);padding:.4rem .8rem max(.4rem,env(safe-area-inset-bottom))}
+#bar.none{border:0;padding:0}
+#bar .row{max-width:62rem;margin:auto;justify-content:space-between}
+#status{margin:0;font-weight:600;flex:1 1 10rem}
+:root[data-big] #bar{position:static}
+dialog{color:var(--ink);background:var(--bg);border:2px solid var(--accent);border-radius:.6rem;width:min(36rem,calc(100vw - 1rem));max-height:calc(100dvh - 1rem);padding:.9rem;overflow:auto}
+dialog::backdrop{background:#000a}
+dialog h2{margin-top:0}
+dialog form>*{margin-top:.6rem}
+dialog label{font-weight:600}
+.hint{color:var(--soft);font-size:.9rem;margin:.1rem 0}
+[hidden]{display:none!important}
+@media (max-height:30rem){#bar{position:static}}
+@media (forced-colors:active){nav a[aria-current],[role=tab][aria-selected=true]{outline:2px solid Highlight;outline-offset:-3px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header id="header"></header>
+<main id="main" tabindex="-1"></main>
+<div id="bar" class="none"><div class="row"><p id="status" role="status"></p><button type="button" id="undo" hidden></button></div></div>
+<dialog id="dlg" aria-labelledby="dlg-h"></dialog>
+<script>
+'use strict';
+/* ---------- Small helpers ---------- */
+const $ = id => document.getElementById(id);
+let counter = 0;
+const uid = () => 'x' + Date.now().toString(36) + (counter++).toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = o => JSON.parse(JSON.stringify(o));
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'value') el.value = v;
+    else if (k === 'checked') el.checked = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  el.append(...kids.flat().filter(k => k != null && k !== false));
+  return el;
+}
+const vh = t => h('span', {class: 'vh'}, t);
+const btn = (text, onclick, attrs) => h('button', {type: 'button', onclick, ...attrs}, text);
+const show = n => String(n).replace('-', '\u2212');
+const signed = n => (n < 0 ? show(n) : '+' + n);
+function say(text) {
+  const s = $('status');
+  s.textContent = text && s.textContent === text ? text + '\u00a0' : text; // the space makes a repeat get announced
+  $('bar').classList.toggle('none', !text && !undoAction);
+}
+
+/* ---------- Formulas and dice. No eval: this is a tiny parser. ---------- */
+const FUNCS = {floor: Math.floor, ceil: Math.ceil, round: Math.round, abs: Math.abs, min: Math.min, max: Math.max, pick: (n, ...a) => a[Math.max(0, Math.min(a.length - 1, Math.floor(n)))] ?? 0};
+function compute(src, lookup, die) {
+  const text = String(src).toLowerCase().replace(/\u2212/g, '-');
+  const toks = [];
+  const re = /\s*(?:(\d*d\d+)(?![a-z0-9_])|(\d+(?:\.\d+)?|\.\d+)|([a-z_]\w*)|([-+*\/(),]))/y;
+  while (text.slice(re.lastIndex).trim()) {
+    const at = re.lastIndex, m = re.exec(text);
+    if (!m) throw Error('I don\u2019t understand \u201c' + text.slice(at).trim() + '\u201d');
+    toks.push(m[1] ? ['dice', m[1]] : m[2] ? ['num', +m[2]] : m[3] ? ['name', m[3]] : ['op', m[4]]);
+  }
+  if (!toks.length) throw Error('it is empty');
+  let i = 0;
+  const is = op => toks[i] && toks[i][0] === 'op' && toks[i][1] === op;
+  const need = op => { if (!is(op)) throw Error('there is a missing \u201c' + op + '\u201d'); i++; };
+  function sum() {
+    let v = product();
+    while (is('+') || is('-')) { const plus = toks[i++][1] === '+', r = product(); v = plus ? v + r : v - r; }
+    return v;
+  }
+  function product() {
+    let v = atom();
+    while (is('*') || is('/')) {
+      const times = toks[i++][1] === '*', r = atom();
+      if (!times && r === 0) throw Error('it divides by zero');
+      v = times ? v * r : v / r;
+    }
+    return v;
+  }
+  function atom() {
+    if (is('-')) { i++; return -atom(); }
+    if (is('+')) { i++; return atom(); }
+    if (is('(')) { i++; const v = sum(); need(')'); return v; }
+    const t = toks[i++];
+    if (!t || t[0] === 'op') throw Error('something is missing');
+    if (t[0] === 'num') return t[1];
+    if (t[0] === 'dice') {
+      if (!die) throw Error('dice can\u2019t be used here');
+      const [n, s] = t[1].split('d'), count = n === '' ? 1 : +n, sides = +s;
+      if (count < 1 || count > 100 || sides < 1 || sides > 1000) throw Error('use 1 to 100 dice with up to 1000 sides');
+      return die(count, sides);
+    }
+    if (is('(')) {
+      if (!Object.hasOwn(FUNCS, t[1])) throw Error('there is no function called \u201c' + t[1] + '\u201d');
+      i++;
+      const args = [sum()];
+      while (is(',')) { i++; args.push(sum()); }
+      need(')');
+      return FUNCS[t[1]](...args);
+    }
+    return lookup(t[1]);
+  }
+  const v = sum();
+  if (i < toks.length) throw Error('there is something extra after \u201c' + toks[i - 1][1] + '\u201d');
+  if (!Number.isFinite(v)) throw Error('the result is not a number');
+  return Math.round(v * 100) / 100 || 0;
+}
+/* "1d8 + dex_mod" becomes "1d8 + 3", and "dex_mod + prof" becomes "+5". */
+function rollText(src, get) {
+  const dice = [];
+  const base = compute(src, get, (n, s) => { dice.push(n + 'd' + s); return 0; });
+  if (!dice.length) return signed(base);
+  if (compute(src, get, () => 1) - base !== dice.length) return src;
+  return dice.join(' + ') + (base ? (base < 0 ? ' \u2212 ' : ' + ') + Math.abs(base) : '');
+}
+
+/* ---------- What a sheet is made of ----------
+   sheet > pages > tabs > fields. Everything on screen comes from this, so sheets for other games need no new code. */
+const TYPES = {
+  text: 'Short text', number: 'Number', notes: 'Long text', check: 'Checkbox', choice: 'Choice', tracker: 'Tracker, like hit points',
+  calc: 'Calculated number', score: 'Score with a modifier', skill: 'Skill with proficiency', list: 'List, like spells or gear', totals: 'Quick list of numbers'
+};
+const COLTYPES = ['text', 'number', 'checkbox', 'notes', 'roll'];
+const LEVELS = [['0', 'Not proficient'], ['0.5', 'Half'], ['1', 'Proficient'], ['2', 'Expertise']];
+/* Rules text that may be shared. "to" says which list on a sheet each kind belongs in. */
+const LIBS = {
+  dnd2024: {name: 'D&D 2024 free rules', to: {cantrips: 'cantrips', spells: 'spells', attacks: 'weapons', gear: 'gear', features: 'features'}},
+  dnd2014: {name: 'D&D 2014 free rules', to: {cantrips: 'cantrips', spells: 'spells', attacks: 'weapons', gear: 'gear', features: 'features'}},
+  ironsworn: {name: 'Ironsworn', to: {assets: 'assets'}}, starforged: {name: 'Starforged', to: {assets: 'assets'}}
+};
+const levels = f => f.ranks ? Array.from({length: f.ranks + 1}, (_, i) => [String(i), i + (i === 1 ? ' rank' : ' ranks')]) : LEVELS;
+const slug = s => {
+  const k = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'item';
+  return /^\d|^d\d+$/.test(k) || k === 'value' || Object.hasOwn(FUNCS, k) ? 'v_' + k : k;
+};
+const make = (() => {
+  const F = (type, label, key, more) => ({type, label, key: key || slug(label), ...more});
+  const T = (l, k, v) => F('text', l, k, {value: v}), N = (l, k, v) => F('number', l, k, {value: v}), A = l => F('notes', l);
+  const TR = (l, k, max, down, up, m) => F('tracker', l, k, {value: max, max, down, up, ...m});
+  const C = (l, k, formula, sign) => F('calc', l, k, {formula, sign});
+  const L = (l, k, item, cols) => F('list', l, k, {item, cols: cols.split(',').map(c => { const [label, type = 'text', flag] = c.split(':'); return {id: slug(label), label, type, flag}; })});
+  const Q = (l, refs) => F('totals', l, 'quick_' + slug(l), {refs});
+  const tab = (title, ...fields) => ({title, fields}), page = (title, ...tabs) => ({title, tabs});
+  return {F, T, N, A, TR, C, L, Q, tab, page};
+})();
+const step = (title, refs, hint = '', on = false) => ({title, refs: Array.isArray(refs) ? refs : refs.split(' '), hint, on});
+/* Short reminders in our own words. The rules text itself is in the library. */
+function turnActions(old) {
+  const all = [['Attack', 'Hit with a weapon or unarmed strike'], [old ? 'Cast a Spell' : 'Magic', 'Cast a spell' + (old ? '' : ' or use a magic item')], ['Dash', 'Move your speed again'], ['Disengage', 'Leave without opportunity attacks'], ['Dodge', 'Attacks against you have disadvantage'],
+    ['Help', 'Give an ally advantage'], ['Hide', 'Stealth check'], ['Ready', 'Act later, when something happens'], ['Search', old ? 'Perception or Investigation check' : 'Wisdom check to notice something'],
+    ...(old ? [['Use an Object', 'Use an item that needs your action']] : [['Influence', 'Change someone\u2019s attitude'], ['Study', 'Intelligence check to recall or work something out'], ['Utilize', 'Use a nonmagical item']])];
+  return {type: 'list', label: 'Actions', key: 'actions', item: 'action', cols: [{id: 'act_name', label: 'Name', type: 'text'}, {id: 'act_what', label: 'What it does', type: 'text', flag: 'show'}, {id: 'act_notes', label: 'Notes', type: 'notes'}],
+    items: all.map(([n, w]) => ({v: {act_name: n, act_what: w}}))};
+}
+function dndTemplate() {
+  const {F, T, N, A, TR, C, L, Q, tab, page} = make, slots = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => 'slots_' + n);
+  const K = (l, k, ab) => F('skill', l, k, {level: 0, formula: ab + '_mod', bonus: 'prof'});
+  const ab = [['Strength', 'str'], ['Dexterity', 'dex'], ['Constitution', 'con'], ['Intelligence', 'int'], ['Wisdom', 'wis'], ['Charisma', 'cha']];
+  const sk = 'Acrobatics:dex,Animal Handling:wis,Arcana:int,Athletics:str,Deception:cha,History:int,Insight:wis,Intimidation:cha,Investigation:int,Medicine:wis,Nature:int,Perception:wis,Performance:cha,Persuasion:cha,Religion:int,Sleight of Hand:dex,Stealth:dex,Survival:wis'.split(',').map(s => { const [l, a] = s.split(':'); return K(l, slug(l), a); });
+  return {lib: 'dnd2024', pages: [
+    page('Modifiers', tab('Skills', Q('Skills', sk.map(f => f.key))), tab('Saves and attacks',
+      Q('Saves', ab.map(a => a[1] + '_save')), Q('Abilities', ab.map(a => a[1] + '_mod')),
+      Q('Combat', ['initiative', 'spell_attack', 'spell_dc', 'passive_perception', 'passive_insight', 'passive_investigation', 'attacks']))),
+    page('Combat',
+      tab('Health', TR('Hit points', 'hp', '', 'Damage', 'Heal', {big: true, buffer: 'temp_hp', refill: true, start: 'hit_die + con_mod'}), N('Temporary hit points', 'temp_hp'), N('Armor Class', 'ac', 10), T('Speed', 'speed', '30 ft.'), T('Senses'),
+        TR('Hit dice', 'hit_dice', 1, 'Use', 'Regain', {refill: true}), TR('Heroic Inspiration', 'inspiration', 1, 'Use', 'Gain', {value: 0})),
+      tab('Attacks', L('Attacks', 'attacks', 'attack', 'Name,To hit:roll:show,Damage:roll:show,Damage type,Range,Mastery,Notes:notes')),
+      tab('Actions', turnActions()),
+      tab('Conditions', T('Conditions'), T('Resistances', 'resist'), TR('Exhaustion', 'exhaustion', 6, 'Less', 'More', {value: 0}),
+        TR('Death save successes', 'death_success', 3, 'Undo', 'Add', {value: 0}), TR('Death save failures', 'death_fail', 3, 'Undo', 'Add', {value: 0}))),
+    page('Spells',
+      tab('Cantrips', L('Cantrips', 'cantrips', 'cantrip', 'Name,Damage:roll:show,Casting time,Range,Duration,Concentration:checkbox:show,Description:notes')),
+      tab('Spells', L('Spells', 'spells', 'spell', 'Name,Level:number:group,Prepared:checkbox:show,Concentration:checkbox:show,Ritual:checkbox:show,Damage:roll:show,Casting time,Range,Duration,Description:notes')),
+      tab('Slots', ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => TR('Level ' + n + ' slots', 'slots_' + n, 0, 'Use', 'Regain', {refill: true}))),
+      tab('Casting', F('choice', 'Ability', 'spell_mod', {value: 'None', options: [{label: 'None', formula: '0'}, ...ab.slice(3).map(([l, k]) => ({label: l, formula: k + '_mod'}))]}),
+        C('Spell save DC', 'spell_dc', '8 + prof + spell_mod', false), C('Spell attack', 'spell_attack', 'prof + spell_mod', true))),
+    page('Gear',
+      tab('Items', L('Items', 'gear', 'item', 'Name,Quantity:number:count,Weight:number,Equipped:checkbox:show,Attuned:checkbox:show,Notes:notes'), F('calc', 'Carrying capacity', 'carrying', {formula: 'str * 15', after: ' lb.'})),
+      tab('Money', ...[['Copper', 'cp'], ['Silver', 'sp'], ['Electrum', 'ep'], ['Gold', 'gp'], ['Platinum', 'pp']].map(([l, k]) => TR(l, k, '', 'Spend', 'Gain', {value: 0, big: true})))),
+    page('Features',
+      tab('Features', L('Features', 'features', 'feature', 'Name,Source::show,Description:notes')),
+      tab('Proficiencies', A('Armor and weapons'), A('Tools'), A('Languages'))),
+    page('Character',
+      tab('Basics', T('Class', 'class'), N('Level', 'level', 1), F('choice', 'Hit die', 'hit_die', {value: 'd8', options: ['6', '8', '10', '12'].map(n => ({label: 'd' + n, formula: n}))}), T('Species'), T('Background'), T('Alignment'), T('Size'), N('Experience', 'xp'), C('Proficiency bonus', 'prof', 'floor((max(1, level) - 1) / 4) + 2', true)),
+      tab('Abilities', ...ab.map(([l, k]) => F('score', l, k, {value: 10, formula: 'floor((value - 10) / 2)'})), C('Initiative', 'initiative', 'dex_mod', true), C('Passive Perception', 'passive_perception', '10 + perception', false), C('Passive Insight', 'passive_insight', '10 + insight', false), C('Passive Investigation', 'passive_investigation', '10 + investigation', false)),
+      tab('Saves', ...ab.map(([l, k]) => K(l + ' save', k + '_save', k))),
+      tab('Skills A to I', ...sk.slice(0, 9)), tab('Skills M to S', ...sk.slice(9))),
+    page('Notes',
+      tab('Notes', L('Notes', 'notes', 'note', 'Title,Text:notes')),
+      tab('Story', A('Appearance'), A('Personality'), A('Backstory')), tab('Ties', A('Ideals, bonds and flaws'), A('Allies and enemies')))
+  ], guides: [
+    {title: 'Create', kind: 'create', steps: [
+      step('Basics', 'class level hit_die species background alignment size'), step('Ability scores', ab.map(a => a[1])), step('Saves', ab.map(a => a[1] + '_save')), step('Skills', sk.map(f => f.key)),
+      step('Health', 'hp hit_dice ac speed'), step('Features', 'features'), step('Proficiencies', 'armor_and_weapons tools languages'), step('Attacks', 'attacks'),
+      step('Casting', 'spell_mod'), step('Spell slots', slots), step('Cantrips', 'cantrips'), step('Spells', 'spells'), step('Items', 'gear'), step('Money', 'cp sp ep gp pp')]},
+    {title: 'Level up', kind: 'level', steps: [
+      step('Health', 'hp hit_dice', '', true), step('Features', 'features'), step('Class or subclass', 'class'), step('Ability scores', ab.map(a => a[1])), step('Skills', sk.map(f => f.key)), step('Saves', ab.map(a => a[1] + '_save')),
+      step('Spell slots', slots), step('Cantrips', 'cantrips'), step('Spells', 'spells'), step('Attacks', 'attacks'), step('Armor Class and speed', 'ac speed'), step('Proficiencies', 'armor_and_weapons tools languages')]}
+  ]};
+}
+/* Stormlight RPG. Formulas follow the published rules; hints are reminders and nothing is enforced. */
+function stormTemplate() {
+  const {F, T, N, A, TR, C, L, Q, tab, page} = make;
+  const at = [['Strength', 'str'], ['Speed', 'spd'], ['Intellect', 'int'], ['Willpower', 'wil'], ['Awareness', 'awa'], ['Presence', 'pre']];
+  const R = text => text.split(',').map(x => { const [l, a] = x.split(':'); return F('skill', l, slug(l), {level: 0, ranks: 5, formula: a, bonus: '1'}); });
+  const phys = R('Agility:spd,Athletics:str,Heavy Weaponry:str,Light Weaponry:spd,Stealth:spd,Thievery:spd');
+  const cog = R('Crafting:int,Deduction:int,Discipline:wil,Intimidation:wil,Lore:int,Medicine:int');
+  const spir = R('Deception:pre,Insight:awa,Leadership:pre,Perception:awa,Persuasion:pre,Survival:awa');
+  const surges = R('Abrasion:spd,Adhesion:pre,Cohesion:wil,Division:int,Gravitation:awa,Illumination:pre,Progression:awa,Tension:str,Transformation:wil,Transportation:int');
+  const k = a => a.map(f => f.key), attrs = at.map(a => a[1]), skills = [...k(phys), ...k(cog), ...k(spir)];
+  return {lib: '', pages: [
+    page('Modifiers',
+      tab('Skills', Q('Physical', k(phys)), Q('Cognitive', k(cog)), Q('Spiritual', k(spir)), Q('Surges', k(surges).map(x => x + '?'))),
+      tab('Attacks and defenses', Q('Attacks', ['attacks']), Q('Defenses', ['physical_defense', 'cognitive_defense', 'spiritual_defense', 'deflect']), Q('Attributes', attrs), Q('Other', ['recovery_die', 'movement', 'senses', 'lifting', 'carrying']))),
+    page('Combat',
+      tab('Health', TR('Health', 'health', '', 'Damage', 'Heal', {big: true, refill: true, start: '10 + str'}), TR('Focus', 'focus', '', 'Spend', 'Recover', {refill: true, start: '2 + wil'}),
+        TR('Investiture', 'investiture', 0, 'Spend', 'Regain', {}), N('Deflect', 'deflect', 0)),
+      tab('Attacks', L('Attacks', 'attacks', 'attack', 'Name,To hit:roll:show,Damage:roll:show,Damage type,Range,Traits,Notes:notes')),
+      tab('Conditions', T('Conditions'), L('Injuries', 'injuries', 'injury', 'Name,Days left:number:count,Effect:notes'))),
+    page('Talents',
+      tab('Talents', L('Talents', 'talents', 'talent', 'Name,Path:text:group,Activation:text:show,Cost:text:show,Description:notes')),
+      tab('Expertises', L('Expertises', 'expertises', 'expertise', 'Name,Kind:text:group,Notes:notes'))),
+    page('Radiant',
+      tab('Oath', T('Order'), T('Spren'), TR('Ideals sworn', 'ideals', 5, 'Undo', 'Swear', {value: 0}), F('notes', 'Words of the Ideals', 'ideals_2')),
+      tab('Surges', ...surges)),
+    page('Gear',
+      tab('Items', L('Items', 'gear', 'item', 'Name,Quantity:number:count,Weight:number,Notes:notes')),
+      tab('Money', TR('Marks', 'marks', '', 'Spend', 'Gain', {value: 0, big: true}), TR('Infused spheres', 'infused', '', 'Use', 'Gain', {value: 0, big: true}))),
+    page('Character',
+      tab('Basics', N('Level', 'level', 1), T('Ancestry'), T('Paths'), T('Culture'),
+        C('Physical defense', 'physical_defense', '10 + str + spd', false), C('Cognitive defense', 'cognitive_defense', '10 + int + wil', false), C('Spiritual defense', 'spiritual_defense', '10 + awa + pre', false),
+        F('calc', 'Lifting', 'lifting', {formula: 'pick(ceil(str / 2), 100, 200, 500, 1000, 5000, 10000)', after: ' lb.'}), F('calc', 'Carrying', 'carrying', {formula: 'pick(ceil(str / 2), 50, 100, 250, 500, 2500, 5000)', after: ' lb.'})),
+      tab('Attributes', ...at.map(([l, x]) => N(l, x, 0)),
+        F('calc', 'Recovery die', 'recovery_die', {formula: 'pick(ceil(wil / 2), 4, 6, 8, 10, 12, 20)', before: 'd'}), F('calc', 'Movement', 'movement', {formula: 'pick(ceil(spd / 2), 20, 25, 30, 40, 60, 80)', after: ' ft.'}),
+        F('calc', 'Senses range', 'senses', {formula: 'pick(ceil(awa / 2), 5, 10, 20, 50, 100)', after: ' ft.'})),
+      tab('Physical', ...phys), tab('Cognitive', ...cog), tab('Spiritual', ...spir)),
+    page('Notes',
+      tab('Notes', L('Notes', 'notes', 'note', 'Title,Text:notes')), tab('Goals', L('Goals', 'goals', 'goal', 'Name,Progress:number:count,Notes:notes')),
+      tab('Connections', L('Connections', 'connections', 'connection', 'Name,Notes:notes')), tab('Story', A('Purpose'), A('Obstacle'), A('Appearance')))
+  ], guides: [
+    {title: 'Create', kind: 'create', steps: [
+      step('Basics', 'level ancestry culture paths'), step('Attributes', attrs, '12 points at level 1, up to 3 in each.'), step('Skills', skills, 'Up to 2 ranks each at level 1.'), step('Expertises', 'expertises'),
+      step('Health and focus', 'health focus investiture deflect'), step('Talents', 'talents'), step('Attacks', 'attacks'), step('Items', 'gear'), step('Money', 'marks infused'),
+      step('Purpose and obstacle', 'purpose obstacle'), step('Goals', 'goals'), step('Connections', 'connections')]},
+    {title: 'Level up', kind: 'level', steps: [
+      step('Health', 'health', 'Usually +5 at levels 2 to 5, +4 at 6 to 10, +3 at 11 to 15, +2 at 16 to 20. Levels 6, 11 and 16 also add Strength.', true),
+      step('Skills', skills, 'Usually 2 ranks. The limit is 2, then 3 from level 6, 4 from 11 and 5 from 16.', true), step('Talents', 'talents', 'Usually 1 talent.', true),
+      step('Attributes', attrs, 'Usually 1 point at levels 3, 6, 9, 12, 15 and 18.'), step('Focus and Investiture', 'focus investiture', 'Focus is usually 2 + Willpower. Investiture is usually 2 + Awareness or Presence, whichever is higher.'),
+      step('Radiant oath', 'order spren ideals ideals_2'), step('Surges', k(surges)), step('Expertises', 'expertises'), step('Attacks', 'attacks'), step('Deflect', 'deflect'), step('Goals', 'goals')]}
+  ]};
+}
+function dnd2014Template() {
+  const t = dndTemplate(); t.lib = 'dnd2014';
+  for (const f of t.pages.flatMap(p => p.tabs).flatMap(x => x.fields)) {
+    if (f.key === 'inspiration') f.label = 'Inspiration';
+    if (f.key === 'actions') f.items = turnActions(true).items;
+    if (f.key === 'species') f.label = 'Race';
+    if (f.key === 'attacks') f.cols = f.cols.filter(c => c.label !== 'Mastery');
+  }
+  return t;
+}
+function ironTemplate(stars) {
+  const {F, T, N, A, TR, L, Q, tab, page} = make;
+  const stats = ['Edge', 'Heart', 'Iron', 'Shadow', 'Wits'], S = l => F('number', l, slug(l), {value: 1, sign: true}), X = l => F('check', l);
+  const track = (l, k) => TR(l, k, 40, 'Erase tick', 'Mark tick', {value: 0, big: true});
+  const vows = L('Vows', 'vows', 'vow', 'Name,Rank:text:show,Progress:number:count,Notes:notes');
+  const impacts = stars ? [['Misfortunes', 'Wounded,Shaken,Unprepared'], ['Lasting effects', 'Permanently harmed,Traumatized'], ['Burdens', 'Doomed,Tormented,Indebted'], ['Vehicle', 'Battered,Cursed']]
+    : [['Conditions', 'Wounded,Shaken,Unprepared,Encumbered'], ['Banes', 'Maimed,Corrupted'], ['Burdens', 'Cursed,Tormented']];
+  const word = stars ? 'Impacts' : 'Debilities';
+  return {lib: stars ? 'starforged' : 'ironsworn', pages: [
+    page('Stats', tab('Stats', Q('Stats', stats.map(slug)), Q('Status', ['health', 'spirit', 'supply', 'momentum']))),
+    page('Status', tab('Status', TR('Health', 'health', 5, 'Suffer', 'Recover', {refill: true}), TR('Spirit', 'spirit', 5, 'Suffer', 'Recover', {refill: true}), TR('Supply', 'supply', 5, 'Suffer', 'Gain'), TR('Momentum', 'momentum', 10, 'Lose', 'Gain', {value: 2, min: -6}), TR('Experience', 'xp', '', 'Spend', 'Earn', {value: 0})),
+      ...impacts.map(([t, l]) => tab(t, ...l.split(',').map(X)))),
+    page('Assets', tab('Assets', L('Assets', 'assets', 'asset', 'Name,Kind:text:group,Abilities marked:text:show,Text:notes'))),
+    page('Vows', tab('Vows', vows), tab('Progress', L('Journeys and fights', 'progress', 'track', 'Name,Rank:text:show,Progress:number:count,Notes:notes')),
+      stars ? tab('Legacies', track('Quests', 'quests'), track('Bonds', 'bonds'), track('Discoveries', 'discoveries')) : tab('Bonds', L('Bonds', 'bonds', 'bond', 'Name,Notes:notes')),
+      ...(stars ? [tab('Connections', L('Connections', 'connections', 'connection', 'Name,Role:text:show,Rank:text:show,Progress:number:count,Notes:notes'))] : [])),
+    page('Gear', tab('Gear', L('Gear', 'gear', 'item', 'Name,Quantity:number:count,Notes:notes'))),
+    page('Character', tab('Basics', ...stats.map(S)), tab('Story', ...(stars ? [T('Callsign'), T('Pronouns')] : []), A('Background'), A('Appearance'))),
+    page('Notes', tab('Notes', L('Notes', 'notes', 'note', 'Title,Text:notes')))
+  ], guides: [
+    {title: 'Create', kind: 'create', steps: [step('Stats', stats.map(slug), 'Usually 3, 2, 2, 1 and 1 in any order.'), step('Assets', 'assets', 'Usually 3 to start.'), step('Vows', 'vows'), step('Bonds', stars ? 'connections' : 'bonds'), step('Gear', 'gear'), step('Story', 'callsign pronouns background appearance')]},
+    {title: 'Advance', kind: 'level', steps: [step('Experience', 'xp', '', true), step('Assets', 'assets', '', true), step('Stats', stats.map(slug)), step('Vows', 'vows'), step(word, impacts.flatMap(([, l]) => l.split(',').map(slug)))]}
+  ]};
+}
+/* Fate Condensed names; ratings show as +N. */
+function fateTemplate() {
+  const {F, T, N, A, TR, L, Q, tab, page} = make;
+  const sk = 'Academics,Athletics,Burglary,Contacts,Crafts,Deceive,Drive,Empathy,Fight,Investigate,Lore,Notice,Physique,Provoke,Rapport,Resources,Shoot,Stealth,Will'.split(',').map(l => F('number', l, slug(l), {value: 0, sign: true})), k = sk.map(f => f.key);
+  const aspects = [T('High concept'), T('Trouble'), T('Relationship'), T('Aspect 4', 'aspect_4'), T('Aspect 5', 'aspect_5')];
+  return {lib: '', pages: [
+    page('Skills', tab('Skills', Q('Skills', k))),
+    page('Status', tab('Fate and stress', TR('Fate points', 'fate_points', '', 'Spend', 'Gain', {value: 3}), N('Refresh', 'refresh', 3), TR('Physical stress', 'physical_stress', 3, 'Clear', 'Mark', {value: 0}), TR('Mental stress', 'mental_stress', 3, 'Clear', 'Mark', {value: 0})),
+      tab('Consequences', T('Mild', 'mild'), T('Moderate', 'moderate'), T('Severe', 'severe'))),
+    page('Aspects', tab('Aspects', ...aspects)),
+    page('Stunts', tab('Stunts', L('Stunts', 'stunts', 'stunt', 'Name,Skill:text:show,Text:notes')), tab('Extras', L('Extras', 'extras', 'extra', 'Name,Text:notes'))),
+    page('Character', tab('Skills A to F', ...sk.slice(0, 9)), tab('Skills I to W', ...sk.slice(9)), tab('Story', A('Description'), A('Backstory'))),
+    page('Notes', tab('Notes', L('Notes', 'notes', 'note', 'Title,Text:notes')))
+  ], guides: [
+    {title: 'Create', kind: 'create', steps: [step('Aspects', aspects.map(f => f.key)), step('Skills', k, 'Usually one at +4, two at +3, three at +2 and four at +1.'), step('Stunts', 'stunts', 'Usually 3 to start.'), step('Stress and refresh', 'refresh physical_stress mental_stress'), step('Story', 'description backstory')]},
+    {title: 'Milestone', kind: 'level', steps: [step('Skills', k, '', true), step('Stunts', 'stunts'), step('Aspects', aspects.map(f => f.key)), step('Consequences', 'mild moderate severe'), step('Refresh and stress', 'refresh physical_stress mental_stress')]}
+  ]};
+}
+const GAMES = {
+  dnd: {name: 'D&D 2024', make: dndTemplate}, dnd2014: {name: 'D&D 2014', make: dnd2014Template}, storm: {name: 'Stormlight RPG', make: stormTemplate},
+  ironsworn: {name: 'Ironsworn', make: () => ironTemplate(false)}, starforged: {name: 'Ironsworn: Starforged', make: () => ironTemplate(true)}, fate: {name: 'Fate', make: fateTemplate}
+};
+const blankTemplate = () => ({pages: [{title: 'Main', tabs: [{title: 'Main', fields: []}]}]});
+
+const str = (v, d = '') => typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : d;
+const num = v => v === '' || v == null || !Number.isFinite(+v) ? '' : +v;
+const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object');
+const goodId = v => typeof v === 'string' && /^[a-z0-9_]{1,60}$/i.test(v) ? v : uid();
+function cleanField(f) {
+  if (!Object.hasOwn(TYPES, f.type)) throw Error('It has a kind of value this app doesn\u2019t know.');
+  const label = str(f.label).trim() || 'Untitled', t = f.type;
+  const o = {id: goodId(f.id), type: t, label, key: /^[a-z_]\w*$/.test(f.key) ? f.key : slug(label)};
+  if (['text', 'notes', 'choice'].includes(t)) o.value = str(f.value);
+  if (['number', 'tracker', 'score'].includes(t)) o.value = num(f.value);
+  if (t === 'check') o.value = f.value === true;
+  if (t === 'number') o.sign = f.sign === true;
+  if (['calc', 'score', 'skill'].includes(t)) o.extra = num(f.extra) || 0;
+  if (t === 'tracker') Object.assign(o, {max: num(f.max), min: num(f.min) || 0, big: f.big === true, buffer: str(f.buffer), refill: f.refill === true, start: str(f.start), down: str(f.down) || 'Minus', up: str(f.up) || 'Plus'});
+  if (t === 'choice') {
+    o.options = arr(f.options).map(x => ({label: str(x.label), formula: str(x.formula)}));
+    if (!o.options.length) o.options = [{label: 'None', formula: '0'}];
+    if (!o.options.some(x => x.label === o.value)) o.value = o.options[0].label;
+  }
+  if (['calc', 'score', 'skill'].includes(t)) o.formula = str(f.formula, '0');
+  if (t === 'calc') Object.assign(o, {sign: f.sign === true, before: str(f.before), after: str(f.after)});
+  if (t === 'skill') { o.bonus = str(f.bonus, 'prof'); o.ranks = Number.isInteger(f.ranks) && f.ranks > 0 && f.ranks <= 100 ? f.ranks : 0; o.level = levels(o).some(l => +l[0] === +f.level) ? +f.level : 0; }
+  if (t === 'totals') o.refs = (Array.isArray(f.refs) ? f.refs : []).filter(r => typeof r === 'string');
+  if (t === 'list') {
+    o.item = str(f.item).trim() || 'item'; o.keep = f.keep === true;
+    o.cols = arr(f.cols).map(c => ({id: goodId(c.id), label: str(c.label).trim() || 'Value', type: COLTYPES.includes(c.type) ? c.type : 'text', flag: ['show', 'group', 'count'].includes(c.flag) ? c.flag : ''}));
+    if (!o.cols.length || o.cols[0].type !== 'text') o.cols.unshift({id: uid(), label: 'Name', type: 'text', flag: ''});
+    o.items = arr(f.items).map(it => {
+      const v = it.v && typeof it.v === 'object' ? it.v : {}, n = {id: goodId(it.id), v: {}};
+      for (const c of o.cols) { const x = Object.hasOwn(v, c.id) ? v[c.id] : ''; n.v[c.id] = c.type === 'checkbox' ? x === true : str(x); }
+      return n;
+    });
+  }
+  return o;
+}
+/* D&D sheets made before guides existed get the newer features. Nothing the person typed is changed. */
+function upgrade(raw) {
+  const all = arr(raw.pages).flatMap(p => arr(p.tabs)).flatMap(t => arr(t.fields)), old = new Map(all.map(f => [f.key, f]));
+  if (raw.guides !== undefined || !['hp', 'slots_1', 'str_save', 'spell_mod'].every(k => old.has(k))) return raw;
+  raw = clone(raw); const t = dndTemplate();
+  const fresh = new Map(t.pages.flatMap(p => p.tabs).flatMap(x => x.fields).map(f => [f.key, f]));
+  for (const tab of arr(raw.pages).flatMap(p => arr(p.tabs))) {
+    tab.fields = arr(tab.fields).flatMap(f => {
+      const n = fresh.get(f.key);
+      if (n && n.type === 'tracker' && f.type === 'number') Object.assign(f, {type: 'tracker', value: num(f.value) || 0, max: '', big: true, down: n.down, up: n.up});
+      if (n && n.type === 'tracker' && f.type === 'tracker') { for (const k of ['refill', 'buffer', 'start']) if (n[k]) f[k] = n[k]; if (f.label + ' slots' === n.label) f.label = n.label; }
+      if (f.key === 'gear' && f.type === 'list') arr(f.cols).forEach(c => { if (c.label === 'Quantity' && c.type === 'number') c.flag = 'count'; });
+      return f.key === 'level' && !old.has('hit_die') ? [f, fresh.get('hit_die')] : [f];
+    });
+  }
+  raw.guides = t.guides; return raw;
+}
+/* Every sheet that comes from a file or the server goes through here, so the rest of the code can trust it. */
+function clean(raw, name) {
+  if (!raw || !Array.isArray(raw.pages)) throw Error('It is not a sheet.');
+  raw = upgrade(raw);
+  const s = {name: str(name || raw.name).trim() || 'Untitled', pages: arr(raw.pages).map(p => ({id: goodId(p.id), title: str(p.title).trim() || 'Untitled',
+    tabs: arr(p.tabs).map(t => ({id: goodId(t.id), title: str(t.title).trim() || 'Untitled', fields: arr(t.fields).map(cleanField)}))}))};
+  const has = k => s.pages.some(p => p.tabs.some(t => t.fields.some(f => f.key === k)));
+  s.lib = Object.hasOwn(LIBS, raw.lib) ? raw.lib : raw.lib === undefined && has('slots_1') && has('spell_mod') ? 'dnd2024' : '';
+  s.type = raw.type === true; // a sheet type is a sheet that others are made from
+  s.base = typeof raw.base === 'string' && /^[a-z0-9_]{1,60}$/i.test(raw.base) ? raw.base : '';
+  s.guides = arr(raw.guides).map(g => ({id: goodId(g.id), title: str(g.title).trim() || 'Guide', kind: g.kind === 'level' ? 'level' : 'create',
+    steps: arr(g.steps).map(x => ({title: str(x.title).trim() || 'Step', hint: str(x.hint), on: x.on === true, refs: (Array.isArray(x.refs) ? x.refs : []).filter(y => typeof y === 'string')}))}));
+  s.pages.forEach(p => { if (!p.tabs.length) p.tabs.push({id: uid(), title: p.title, fields: []}); });
+  if (!s.pages.length) s.pages = clean(blankTemplate()).pages;
+  return s;
+}
+
+/* ---------- Saving ----------
+   Each sheet is kept on this device and on the server. rev is the server's number for the version we started from. */
+const LOCAL = location.protocol === 'file:', PRE = 'sheet2:', GONE = 'sheet2-deleted';
+const book = new Map(); // id -> {rev, dirty, sheet, edits}
+let offline = false, noStore = false, syncing = null, again = false, timer, needsDraw = false;
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const gone = () => { try { return JSON.parse(load(GONE)) || []; } catch (e) { return []; } };
+function keep(id) {
+  const b = book.get(id);
+  const ok = store(PRE + id, JSON.stringify({rev: b.rev, dirty: b.dirty, sent: b.sent, sheet: b.sheet}));
+  if (!ok && !noStore && (LOCAL || offline)) say('Changes can\u2019t be kept on this device right now.');
+  noStore = !ok;
+}
+function readLocal() {
+  let keys = [];
+  try { keys = Object.keys(localStorage).filter(k => k.startsWith(PRE)); } catch (e) { return; }
+  for (const k of keys) try { const d = JSON.parse(load(k)); book.set(k.slice(PRE.length), {rev: +d.rev || 0, dirty: !!d.dirty, sent: Array.isArray(d.sent) ? d.sent : [], sheet: clean(d.sheet), edits: 0}); } catch (e) { console.error('Could not read', k); }
+}
+function touch(id = cur.id) {
+  const b = book.get(id); if (!b) return;
+  b.dirty = true; b.edits++; keep(id);
+  clearTimeout(timer); timer = setTimeout(sync, 700);
+}
+async function api(method, id, data) {
+  const text = data && JSON.stringify(data);
+  const r = await fetch('/api/sheets' + (id ? '/' + id : ''), {method, body: text, headers: {'X-Sheets': '1', 'Content-Type': 'application/json'}, keepalive: !!text && text.length < 20000, signal: AbortSignal.timeout(10000)});
+  if (r.status >= 400 && r.status !== 409 && r.status !== 404) throw Error('Server said ' + r.status);
+  return {status: r.status, data: await r.json()};
+}
+function sync() {
+  if (LOCAL) return Promise.resolve();
+  if (syncing) { again = true; return syncing; }
+  clearTimeout(timer);
+  return syncing = doSync().then(() => { if (offline) { offline = false; say('Connected. Everything is saved.'); } }, e => {
+    if (!offline) { offline = true; say('Not connected. Changes are kept on this device.'); }
+  }).finally(() => { syncing = null; if (again) { again = false; sync(); } });
+}
+async function doSync() {
+  for (const id of gone()) { await api('DELETE', id); store(GONE, JSON.stringify(gone().filter(x => x !== id))); const b = book.get(id); if (b) { b.rev = 0; b.dirty = true; keep(id); } }
+  for (const [id, b] of [...book]) {
+    if (!b.dirty) continue;
+    // Remember the number of each save until it is answered: if the page closes first, we can still recognise it as ours.
+    const edits = b.edits, save = uid(); b.sent = [...(b.sent || []), save].slice(-50); keep(id);
+    const r = await api('PUT', id, {rev: b.rev, save, sheet: b.sheet});
+    if (book.get(id) !== b) continue;
+    if (r.status === 409 && r.data.rev && b.sent.includes(r.data.save)) { b.rev = r.data.rev; keep(id); again = true; }
+    else if (r.status === 409 && r.data.rev) { // changed on another device too: keep both
+      const mine = uid();
+      // The copy keeps the object that is on screen, so anything being typed right now lands in it.
+      b.sheet.name += ' (other copy)'; Object.assign(b, {rev: 0, dirty: true, sent: []}); book.set(mine, b); keep(mine);
+      book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: clean(r.data.sheet)}); keep(id);
+      if (run && run.sheet === id) { run.sheet = mine; keepRun(); }
+      if (cur.id === id) { cur.id = mine; history.replaceState(null, '', location.hash.replace(id, mine)); }
+      setUndo('', null);
+      needsDraw = true; again = true;
+      say('This sheet was also changed on another device. Your version is saved as ' + book.get(mine).sheet.name + '.');
+    } else if (r.status === 409) { b.rev = 0; again = true; }
+    else if (r.status === 200) { b.rev = r.data.rev; b.sent = []; if (b.edits === edits) b.dirty = false; keep(id); }
+    else throw Error('Not saved');
+  }
+  const list = (await api('GET')).data, have = new Set(list.map(x => x.id)), skip = new Set(gone());
+  for (const {id, rev} of list) {
+    const b = book.get(id);
+    if (rev < 0 || skip.has(id) || (b && (b.dirty || b.rev === rev))) continue;
+    if (id === cur.id && busy()) continue; // never swap a sheet under someone who is typing
+    const r = await api('GET', id);
+    if ((id === cur.id && busy()) || r.status !== 200 || (book.get(id) && book.get(id).dirty) || gone().includes(id)) continue;
+    try { book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: clean(r.data.sheet)}); keep(id); if (id === cur.id) setUndo('', null); needsDraw = true; } catch (e) { console.error('Could not read sheet', id); }
+  }
+  for (const [id, b] of [...book]) if (!have.has(id) && !b.dirty && b.rev) { book.delete(id); store(PRE + id, null); needsDraw = true; }
+  redrawIfIdle();
+}
+/* New data from elsewhere waits until nobody is typing. */
+const busy = () => $('dlg').open || document.activeElement.matches('input,textarea,select');
+function redrawIfIdle() {
+  const a = document.activeElement;
+  if (!needsDraw || busy()) return;
+  needsDraw = false; const id = a && a.id; draw(); if (id && $(id)) $(id).focus();
+}
+addEventListener('focusout', () => setTimeout(redrawIfIdle, 50));
+addEventListener('online', sync);
+document.addEventListener('visibilitychange', sync);
+setInterval(() => { if (!document.hidden) sync(); }, 20000);
+
+/* ---------- Named numbers ---------- */
+let cur = {id: null}, layout = false, updaters = [];
+const sheet = () => book.get(cur.id).sheet;
+const allTabs = (sh = sheet()) => sh.pages.flatMap(p => p.tabs);
+const allFields = sh => allTabs(sh).flatMap(t => t.fields);
+const byKey = k => allFields().find(f => f.key === k);
+function names(f) {
+  if (['notes', 'list', 'totals'].includes(f.type)) return [];
+  const out = [[f.key, f.label]];
+  if (f.type === 'score') out.push([f.key + '_mod', f.label + ' modifier']);
+  if (f.type === 'tracker') out.push([f.key + '_max', f.label + ' maximum']);
+  return out;
+}
+function evaluator(sh) {
+  const map = new Map(), busy = new Set(), cache = new Map();
+  for (const f of allFields(sh)) for (const [n] of names(f)) if (!map.has(n)) map.set(n, f);
+  function get(name) {
+    if (cache.has(name)) return cache.get(name);
+    const f = map.get(name);
+    if (!f) throw Error('there is no \u201c' + name + '\u201d');
+    if (busy.has(name)) throw Error('\u201c' + name + '\u201d depends on itself');
+    busy.add(name);
+    try { const v = value(f, name); cache.set(name, v); return v; } finally { busy.delete(name); }
+  }
+  function value(f, name) {
+    if (f.type === 'score' && name === f.key + '_mod') return compute(f.formula, n => n === 'value' ? +f.value || 0 : get(n)) + f.extra;
+    if (f.type === 'tracker' && name === f.key + '_max') return +f.max || 0;
+    switch (f.type) {
+      case 'check': return f.value ? 1 : 0;
+      case 'choice': { const o = f.options.find(x => x.label === f.value); return o && o.formula ? compute(o.formula, get) : 0; }
+      case 'calc': return compute(f.formula, get) + f.extra;
+      case 'skill': return compute(f.formula, get) + (f.level ? Math.floor(f.level * compute(f.bonus, get)) : 0) + f.extra;
+      case 'text': if (f.value.trim() === '' || isNaN(f.value)) throw Error('\u201c' + f.label + '\u201d is not a number'); return +f.value;
+      default: return +f.value || 0;
+    }
+  }
+  get.field = n => map.get(n);
+  get.text = n => tryText(() => { // the value as it should be read
+    const f = map.get(n), v = get(n);
+    if (f.type === 'calc') return f.before + (f.sign ? signed(v) : show(v)) + f.after;
+    return f.type === 'skill' || f.sign || (f.type === 'score' && n !== f.key) ? signed(v) : show(v);
+  });
+  return get;
+}
+function refresh() { const get = evaluator(); updaters.forEach(u => u(get)); }
+function edited() { touch(); refresh(); }
+const tryText = fn => { try { return fn(); } catch (e) { return 'Error: ' + e.message; } };
+
+/* ---------- Drawing one value ---------- */
+function result(name) {
+  const out = h('span', {class: 'val'});
+  updaters.push(get => { out.textContent = get.text(name); out.classList.toggle('err', out.textContent.startsWith('Error')); });
+  return out;
+}
+function drawField(f, tab) {
+  const id = 'f-' + f.id, wide = ['notes', 'list', 'totals'].includes(f.type), box = h('div', {class: 'f' + (wide ? ' wide' : '')});
+  const label = h('label', {for: id}, f.label), line = (...k) => box.append(h('div', {class: 'line'}, ...k));
+  const number = extra => h('input', {id, type: 'number', step: 'any', autocomplete: 'off', value: f.value, ...extra, oninput: e => { if (e.target.validity.badInput) return; f.value = num(e.target.value); edited(); }});
+  const select = (opts, v, on) => h('select', {id, onchange: e => { on(e.target.value); edited(); }}, opts.map(([x, t]) => h('option', {value: x, selected: String(x) === String(v)}, t)));
+  const heading = () => f.label !== tab.title && h('h3', {}, f.label);
+  switch (f.type) {
+    case 'text': line(label, h('input', {id, autocomplete: 'off', value: f.value, oninput: e => { f.value = e.target.value; edited(); }})); break;
+    case 'notes': box.append(h('h3', {}, label), h('textarea', {id, value: f.value, oninput: e => { f.value = e.target.value; touch(); }})); break;
+    case 'number': line(label, number()); break;
+    case 'check': line(label, h('input', {type: 'checkbox', id, checked: f.value, onchange: e => { f.value = e.target.checked; edited(); }})); break;
+    case 'choice': line(label, select(f.options.map(o => [o.label, o.label]), f.value, v => { f.value = v; })); break;
+    case 'calc': line(h('span', {class: 'lbl'}, f.label), result(f.key)); break;
+    case 'score': line(label, number({inputmode: 'numeric'}), result(f.key + '_mod')); break;
+    case 'skill': line(label, select(levels(f), f.level, v => { f.level = +v; }), result(f.key)); break;
+    case 'tracker': (cur.guide ? guideTracker : tracker)(f, id, line); break;
+    case 'totals': totals(f, box, heading()); break;
+    case 'list': list(f, id, box, heading());
+      if (sheet().type) box.append(h('div', {class: 'row'}, h('input', {type: 'checkbox', id: id + '-keep', checked: f.keep, onchange: e => { f.keep = e.target.checked; touch(); }}), h('label', {for: id + '-keep'}, 'New sheets start with these ' + f.label.toLowerCase())),
+        h('div', {class: 'row', style: 'margin-top:.5rem'}, btn('Add several ' + f.label.toLowerCase(), () => manyDialog(f), {id: id + '-many'})));
+      break;
+  }
+  if (layout) box.append(btn(['Edit', vh(' ' + f.label)], () => fieldDialog(f), {id: id + '-edit'}));
+  return box;
+}
+const amountText = f => show(+f.value || 0) + (f.max === undefined || f.max === '' ? '' : ' of ' + show(f.max));
+/* Adds or takes away, staying between 0 and the maximum. Returns what to announce. */
+function change(f, dir, n) {
+  let more = '';
+  const was = +f.value || 0, shield = dir < 0 && f.buffer && byKey(f.buffer);
+  if (shield && +shield.value > 0) {
+    const used = Math.min(+shield.value, n); shield.value = +shield.value - used; n -= used;
+    more = ', ' + shield.label.toLowerCase() + ' ' + show(shield.value);
+  }
+  let v = Math.round((was + dir * n) * 100) / 100;
+  if (dir > 0 && f.max !== undefined && f.max !== '') v = Math.max(was, Math.min(v, f.max));
+  if (dir < 0 && f.type === 'tracker') v = Math.min(was, Math.max(f.min || 0, v));
+  f.value = v; return f.label + ' ' + amountText(f) + more;
+}
+function tracker(f, id, line) {
+  const text = () => amountText(f);
+  const val = h('span', {class: 'val'}, text()), amount = f.big && h('input', {type: 'number', id: id + '-amt', inputmode: 'numeric', min: 0, value: 1, 'aria-label': f.label + ' amount', style: 'width:4.5rem'});
+  const move = dir => {
+    const message = change(f, dir, f.big ? Math.abs(+amount.value || 0) : 1);
+    val.textContent = text(); edited(); const s = f.buffer && byKey(f.buffer); if (s && $('f-' + s.id)) $('f-' + s.id).value = s.value;
+    say(message);
+  };
+  line(h('span', {class: 'lbl'}, f.label, ' ', val), h('div', {class: 'row'}, amount,
+    btn([f.down, vh(' ' + f.label)], () => move(-1)), btn([f.up, vh(' ' + f.label)], () => move(1)),
+    btn(['Set', vh(' ' + f.label)], () => {
+      const c = h('input', {id: 'd-cur', type: 'number', step: 'any', value: f.value}), m = h('input', {id: 'd-max', type: 'number', step: 'any', value: f.max});
+      openDialog(f.label, [labelled('Current', c), labelled('Maximum', m)], () => { f.value = num(c.value); f.max = num(m.value); touch(); closeDialog(); draw(id + '-set'); say(f.label + ' ' + text()); });
+    }, {id: id + '-set'})));
+}
+/* Each row is one plain phrase for screen readers, like "Stealth +5". */
+function totals(f, box, heading) {
+  const ul = h('ul', {class: 'totals'});
+  updaters.push(get => {
+    const rows = [], editable = (x, r) => layout && x && btn(['Edit', vh(' ' + x.label)], () => fieldDialog(x, 'q-' + r), {id: 'q-' + r});
+    for (let r of f.refs) {
+      if (r.endsWith('?')) { r = r.slice(0, -1); const x = get.field(r); if (!x || !(x.type === 'skill' ? x.level : x.value)) continue; } // only when in use
+      const lf = allFields().find(x => x.type === 'list' && x.key === r);
+      if (lf) { for (const it of lf.items) for (const c of lf.cols) if (c.type === 'roll' && it.v[c.id].trim()) rows.push([itemName(lf, it) + ' ' + c.label.toLowerCase(), tryText(() => rollText(it.v[c.id], get))]); continue; }
+      const x = get.field(r);
+      rows.push([x ? x.label : r, x ? get.text(r) : 'Error: there is no \u201c' + r + '\u201d', editable(x, r)]);
+    }
+    box.hidden = !rows.length && !layout;
+    ul.replaceChildren(...rows.map(([l, v, e]) => h('li', {}, h('span', {class: 'see', 'aria-hidden': 'true'}, h('span', {}, l), h('b', {}, v)), vh(l + ' ' + v), e)));
+  });
+  box.append(...[heading, ul].filter(Boolean));
+}
+
+/* ---------- Lists and their items ---------- */
+const itemName = (f, it) => it.v[f.cols[0].id].trim() || 'Unnamed ' + f.item;
+const colText = (c, v, get) => c.type === 'roll' ? tryText(() => rollText(v, get)) : v;
+function list(f, id, box, heading) {
+  const get = evaluator(), group = f.cols.find(c => c.flag === 'group');
+  const sorted = f.items.slice().sort((a, b) => itemName(f, a).localeCompare(itemName(f, b), undefined, {numeric: true}));
+  const count = f.cols.find(c => c.flag === 'count'), num0 = it => it.v[count.id].trim() === '' ? 1 : +it.v[count.id] || 0;
+  const link = it => {
+    const extra = f.cols.slice(1).filter(c => c.flag === 'show' && (c.type === 'checkbox' ? it.v[c.id] : it.v[c.id].trim()))
+      .map(c => c.type === 'checkbox' ? c.label : c.type === 'text' ? it.v[c.id] : c.label + ' ' + colText(c, it.v[c.id], get));
+    const n = count && h('span', {}, ', ' + show(num0(it))), rest = extra.length ? h('span', {}, ', ' + extra.join(', ')) : null;
+    const open = cur.guide ? btn([itemName(f, it), n, rest].filter(Boolean), () => itemDialog(f, it), {id: 'i-' + it.id, class: 'open'}) : h('a', {href: path(cur.page, cur.tab, it.id), id: 'i-' + it.id}, itemName(f, it), n, rest);
+    const ed = layout && !cur.guide && btn(['Edit', vh(' ' + itemName(f, it))], () => itemDialog(f, it), {id: 'i-' + it.id + '-edit'});
+    if (!count) return h('li', ed ? {class: 'count'} : {}, open, ed);
+    const by = d => () => { const v = Math.max(0, num0(it) + d); it.v[count.id] = String(v); n.textContent = ', ' + v; touch(); say(itemName(f, it) + ' ' + v); };
+    return h('li', {class: 'count'}, open, h('div', {class: 'row'}, btn(['\u22121', vh(' ' + itemName(f, it))], by(-1)), btn(['+1', vh(' ' + itemName(f, it))], by(1)), ed));
+  };
+  const kind = libKind(f), find = kind && btn('Find ' + f.item, () => { cameFrom = location.hash; go(path('library', {id: kind})); }, {id: id + '-find'});
+  const add = btn('Add ' + f.item, () => itemDialog(f), {id: id + '-add'});
+  if (heading) box.append(heading);
+  if (!group) { if (sorted.length) box.append(h('ul', {class: 'items'}, sorted.map(link))); }
+  else {
+    const keys = [...new Set(sorted.map(it => it.v[group.id].trim()))].sort((a, b) => (a === '') - (b === '') || a.localeCompare(b, undefined, {numeric: true}));
+    for (const k of keys) box.append(h('h3', {}, k === '' ? 'No ' + group.label.toLowerCase() : group.type === 'text' ? k : group.label + ' ' + k), h('ul', {class: 'items'}, sorted.filter(it => it.v[group.id].trim() === k).map(link)));
+  }
+  if (!count) { box.append(h('div', {class: 'row', style: 'margin-top:.7rem'}, find, add)); return; }
+  // Type "3 torches" and press Enter.
+  const quick = h('input', {id: id + '-quick', autocomplete: 'off', style: 'width:auto;flex:1 1 9rem'});
+  box.append(h('form', {class: 'row', style: 'margin-top:.7rem', onsubmit: e => {
+    e.preventDefault();
+    const m = /^(\d+)\s+(\S.*)$/.exec(quick.value.trim()), name = m ? m[2] : quick.value.trim();
+    if (!name) { say('Type a name first.'); quick.focus(); return; }
+    const same = f.items.find(x => itemName(f, x).toLowerCase() === name.toLowerCase()), n = m ? +m[1] : 1;
+    if (same) same.v[count.id] = String(num0(same) + n);
+    else { const x = {id: uid(), v: {}}; f.cols.forEach(c => { x.v[c.id] = c.type === 'checkbox' ? false : ''; }); x.v[f.cols[0].id] = name; x.v[count.id] = m ? String(n) : count.label === 'Quantity' ? '1' : '0'; f.items.push(x); }
+    touch(); draw(id + '-quick'); say(same ? itemName(f, same) + ' ' + same.v[count.id] : 'Added ' + name + '.');
+  }}, h('label', {for: quick.id}, 'New ' + f.item), quick, h('button', {}, 'Add'), btn('Add details', () => itemDialog(f, null, quick.value.trim()), {id: id + '-add'}), find));
+}
+function itemDialog(f, it, name = '') {
+  const v = it ? it.v : {}, group = f.cols.find(c => c.flag === 'group');
+  const inputs = f.cols.map((c, i) => {
+    const id = 'd-c' + i, x = v[c.id];
+    if (c.type === 'checkbox') return h('input', {type: 'checkbox', id, checked: x === true});
+    if (c.type === 'notes') return h('textarea', {id, value: x || ''});
+    return h('input', {id, type: c.type === 'number' ? 'number' : 'text', step: 'any', autocomplete: 'off', autocapitalize: c.type === 'roll' ? 'off' : null, value: x || (i === 0 && name) || (!it && c === group && c.type === 'number' ? 1 : '')});
+  });
+  openDialog(it ? 'Edit ' + itemName(f, it) : 'Add ' + f.item, f.cols.map((c, i) => c.type === 'checkbox' ? h('div', {class: 'row'}, inputs[i], h('label', {for: inputs[i].id}, c.label))
+    : labelled(c.label, inputs[i], c.type === 'roll' ? (c.label === 'To hit' ? 'Like 5, or dex_mod + prof' : 'Like 1d8 + 3, or 1d8 + dex_mod') : null)), () => {
+    if (!inputs[0].value.trim()) return ['Type a ' + f.cols[0].label.toLowerCase() + '.', 'd-c0'];
+    const get = evaluator();
+    for (const [i, c] of f.cols.entries()) if (c.type === 'roll' && inputs[i].value.trim()) try { rollText(inputs[i].value, get); } catch (e) { return [c.label + ' doesn\u2019t work: ' + e.message + '.', 'd-c' + i]; }
+    const x = it || {id: uid(), v: {}};
+    f.cols.forEach((c, i) => { x.v[c.id] = c.type === 'checkbox' ? inputs[i].checked : inputs[i].value.trim(); });
+    if (!it) f.items.push(x);
+    touch(); closeDialog(); draw(it ? (cur.guide ? 'i-' + it.id : $('edit-item') ? 'edit-item' : 'i-' + it.id + '-edit') : 'f-' + f.id + '-add'); say((it ? 'Saved ' : 'Added ') + itemName(f, x) + '.');
+  }, it ? 'Save' : 'Add', it && (cur.guide || layout) && !$('edit-item') && btn('Delete', () => { closeDialog(); removeItem(f, it); draw('undo'); say('Deleted ' + itemName(f, it) + '.'); }, {class: 'danger'}));
+}
+function removeItem(f, it) {
+  const i = f.items.indexOf(it), sid = cur.id;
+  f.items.splice(i, 1); touch();
+  setUndo('delete of ' + itemName(f, it), () => { f.items.splice(Math.min(i, f.items.length), 0, it); touch(sid); });
+}
+function drawItem(f, it) {
+  const get = evaluator(), rest = f.cols.slice(1);
+  const back = path(cur.page, cur.tab);
+  return [h('p', {}, h('a', {href: back}, 'Back to ' + cur.tab.title)), h('h2', {id: 'item-h', tabindex: -1}, itemName(f, it)),
+    h('ul', {}, rest.filter(c => c.type !== 'notes' && c.type !== 'checkbox' && it.v[c.id].trim()).map(c => h('li', {}, c.label + ': ' + colText(c, it.v[c.id], get)))),
+    h('div', {class: 'row', style: 'gap:.2rem 1.2rem'}, rest.filter(c => c.type === 'checkbox').map((c, i) => h('div', {class: 'row', style: 'min-height:2.75rem'},
+      h('input', {type: 'checkbox', id: 'c-' + i, checked: it.v[c.id], onchange: e => { it.v[c.id] = e.target.checked; touch(); }}), h('label', {for: 'c-' + i}, c.label)))),
+    rest.filter(c => c.type === 'notes' && it.v[c.id].trim()).map(c => [h('h3', {}, c.label), h('div', {class: 'text'}, md(it.v[c.id], 'h4'))]).flat(),
+    h('div', {class: 'row', style: 'margin-top:.7rem'}, btn(['Edit', vh(' ' + itemName(f, it))], () => itemDialog(f, it), {id: 'edit-item'}),
+      btn(['Delete', vh(' ' + itemName(f, it))], () => {
+        removeItem(f, it);
+        go(back, true, 'undo'); say('Deleted ' + itemName(f, it) + '.');
+      }, {class: 'danger'}))];
+}
+
+/* ---------- Pages ---------- */
+const path = (p, t, item) => '#/' + [cur.id, p.id || p, t && t.id, item].filter(Boolean).join('/');
+const lastTab = new Map();
+function go(hash, replace, focus) {
+  if (replace) history.replaceState(null, '', hash); else history.pushState(null, '', hash);
+  say(''); draw(focus || 'h1');
+}
+addEventListener('popstate', () => { if (location.hash === '' || location.hash.startsWith('#/')) { if ($('dlg').open) $('dlg').close(); say(''); draw('h1'); } });
+document.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const href = a.getAttribute('href');
+  if (href === '#main') { e.preventDefault(); $('main').focus(); return; }
+  if (!href.startsWith('#/')) return;
+  e.preventDefault();
+  const from = location.hash.split('/')[4];
+  go(href, false, href.split('/').length === 5 ? 'item-h' : from && href.split('/').length === 4 ? 'i-' + from : 'h1');
+});
+function draw(focus) {
+  updaters = []; needsDraw = false;
+  const [, id, pid, tid, iid] = location.hash.split('/'), b = book.get(id);
+  cur = {id: b ? id : null};
+  let title, body, nav = null, name = null;
+  if (id === 'credits') { title = 'Credits'; body = creditsPage(); }
+  else if (!b) { title = 'Sheets'; body = sheetsPage(); }
+  else {
+    store('sheet2-last', id); name = b.sheet.name;
+    const pages = b.sheet.pages, options = pid === 'options', page = options || ['update', 'library'].includes(pid) ? null : pages.find(p => p.id === pid) || pages[0];
+    nav = h('nav', {'aria-label': 'Pages'}, h('ul', {}, [...pages, {id: 'options', title: 'Options'}].map(p => h('li', {}, h('a', {href: path(p), 'aria-current': (options ? p.id === 'options' : p === page) ? 'page' : null}, p.title)))));
+    if (pid === 'guide') { const g = guidePage(tid, iid); title = g.title; body = g.body; nav = null; }
+    else if (pid === 'library') { const l = libraryPage(tid, iid); title = l.title; body = l.body; }
+    else if (pid === 'update') { title = 'Update'; body = updatePage(); }
+    else if (options) { title = 'Options'; body = optionsPage(); }
+    else {
+      const tab = page.tabs.find(t => t.id === (tid || lastTab.get(page.id))) || page.tabs[0];
+      lastTab.set(page.id, tab.id); cur.page = page; cur.tab = tab; title = page.title;
+      let it = null; const lf = iid && tab.fields.find(f => f.type === 'list' && (it = f.items.find(x => x.id === iid)));
+      body = pageBody(page, tab, lf && it ? drawItem(lf, it) : null);
+    }
+  }
+  $('header').replaceChildren(h('div', {class: 'top'}, (name || id === 'credits') && h('a', {href: '#/sheets'}, 'Sheets'), name && h('span', {}, name + (b.sheet.type ? ' (type)' : '')), name && h('a', {href: path('update'), 'aria-current': pid === 'update' ? 'page' : null}, 'Update'),
+    name && h('a', {href: path('library'), 'aria-current': pid === 'library' ? 'page' : null}, 'Library'),
+    cur.page && h('button', {type: 'button', id: 'edit-mode', 'aria-pressed': String(layout), onclick: () => { layout = !layout; draw('edit-mode'); say(layout ? 'Editing is on. Everything has an Edit button.' : 'Editing is off.'); }}, 'Edit')), ...(nav ? [nav] : []));
+  $('main').replaceChildren(h('h1', {id: 'h1', tabindex: -1}, title), ...body.filter(Boolean));
+  document.title = title + (name ? ' \u2013 ' + name : '');
+  if (cur.id) refresh();
+  if (focus) { const e = $(focus) || $('h1'); if (['h1', 'item-h', 'step-h'].includes(e.id)) { scrollTo(0, 0); e.focus({preventScroll: true}); } else e.focus(); }
+}
+function pageBody(page, tab, item) {
+  // Pages that only show numbers can be one long, very large list.
+  const stats = !item && page.tabs.every(t => t.fields.every(f => f.type === 'totals')) && page.tabs.some(t => t.fields.length);
+  const bigger = stats && btn('Bigger', () => { setPref('big', !prefs.big); draw('bigger'); say(prefs.big ? 'Big numbers, all on one page.' : 'Normal size.'); }, {id: 'bigger', 'aria-pressed': String(!!prefs.big)});
+  if (stats && prefs.big) return [bigger, h('div', {class: 'big'}, page.tabs.map(t => [h('h2', {}, t.title), h('div', {class: 'grid'}, t.fields.map(f => drawField(f, t)))]).flat()), layoutTools(page, tab)];
+  const pick = t => { history.replaceState(null, '', path(page, t)); say(''); draw('t-' + t.id); };
+  const tabs = page.tabs.length > 1 && h('div', {role: 'tablist', 'aria-label': page.title, onkeydown: e => {
+    const i = page.tabs.indexOf(tab), n = page.tabs.length, to = {ArrowRight: (i + 1) % n, ArrowLeft: (i + n - 1) % n, Home: 0, End: n - 1}[e.key];
+    if (to !== undefined) { e.preventDefault(); pick(page.tabs[to]); }
+  }}, page.tabs.map(t => h('button', {type: 'button', role: 'tab', id: 't-' + t.id, 'aria-selected': String(t === tab), 'aria-controls': t === tab ? 'panel' : null, tabindex: t === tab ? 0 : -1, onclick: () => pick(t)}, t.title)));
+  const panel = h('div', tabs ? {role: 'tabpanel', id: 'panel', 'aria-labelledby': 't-' + tab.id} : {id: 'panel'});
+  if (item) panel.append(...item.flat().filter(Boolean));
+  else {
+    if (tabs) panel.append(h('h2', {}, tab.title));
+    // Without tabs there is no h2, so inner headings move up one level.
+    const fields = tab.fields.map(f => drawField(f, tab));
+    panel.append(tab.fields.length ? h('div', {class: 'grid'}, fields) : h('p', {}, 'Empty.'));
+    if (!tabs) panel.querySelectorAll('h3').forEach(x => { const y = h('h2', {}); y.append(...x.childNodes); x.replaceWith(y); });
+  }
+  return [bigger, tabs, panel, !item && layoutTools(page, tab)];
+}
+const layoutTools = (page, tab) => layout && h('div', {class: 'layout'}, h('h2', {}, 'Pages and tabs'), h('div', {class: 'row'},
+    btn('Add value', () => fieldDialog(null)), btn('Edit tab', () => partDialog('tab', page.tabs, tab)), btn('Add tab', () => partDialog('tab', page.tabs)),
+    btn('Edit page', () => partDialog('page', sheet().pages, page)), btn('Add page', () => partDialog('page', sheet().pages)),
+    btn('Done', () => { layout = false; draw('h1'); say('Editing is off.'); }, {class: 'main'})));
+const byName = (a, b) => a[1].sheet.name.localeCompare(b[1].sheet.name);
+const types = () => [...book].filter(([, b]) => b.sheet.type).sort(byName);
+function sheetsPage() {
+  const own = [...book].filter(([, b]) => !b.sheet.type).sort(byName), kinds = types();
+  const links = all => h('ul', {class: 'items'}, all.map(([id, b]) => h('li', {}, h('a', {href: '#/' + id}, b.sheet.name))));
+  return [own.length ? links(own) : h('p', {}, 'No sheets yet.'),
+    h('div', {class: 'row', style: 'margin-top:.7rem'}, btn('New sheet', () => newDialog(), {class: 'main'}), btn('Open a file', () => $('file').click()), filePicker()),
+    h('h2', {}, 'Sheet types'), kinds.length > 0 && links(kinds), h('div', {class: 'row', style: 'margin-top:.7rem'}, btn('New sheet type', typeDialog)),
+    ...display(), h('p', {}, h('a', {href: '#/credits'}, 'Credits'))];
+}
+/* What a new sheet or type can start from: the person's own types first, then the games in the app. */
+function startFrom(chosen) {
+  const own = types().map(([id, b]) => h('option', {value: 'type:' + id, selected: id === chosen}, b.sheet.name)), games = [...Object.entries(GAMES).map(([v, g]) => h('option', {value: v}, g.name)), h('option', {value: 'blank'}, 'Blank')];
+  return h('select', {id: 'd-kind'}, own.length ? [h('optgroup', {label: 'My sheet types'}, own), h('optgroup', {label: 'In the app'}, games)] : games);
+}
+function newDialog(chosen) {
+  const name = h('input', {id: 'd-name', autocomplete: 'off'}), kind = startFrom(chosen);
+  openDialog('New sheet', [labelled('Name', name), labelled('Start from', kind)], () => {
+    const n = name.value.trim(), v = kind.value; if (!n) return ['Type a name.', 'd-name'];
+    const id = v.startsWith('type:') ? v.slice(5) : '';
+    if (id && !book.has(id)) return ['That sheet type was deleted.', 'd-kind'];
+    layout = v === 'blank'; closeDialog();
+    addSheet(id ? fromType(id, n) : clean((v === 'blank' ? blankTemplate : GAMES[v].make)(), n), 'Created ' + n + '.');
+    const g = v !== 'blank' && guides().find(x => x.kind === 'create'); if (g) startGuide(g);
+  }, 'Create');
+}
+/* Lists on a type are its library, so a new sheet starts without their items unless the list says to keep them. */
+function fromType(id, name) {
+  const s = clean(clone(book.get(id).sheet), name); s.type = false; s.base = id;
+  for (const f of allFields(s)) if (f.type === 'list') { if (!f.keep) f.items = []; f.keep = false; }
+  return s;
+}
+function typeDialog() {
+  const name = h('input', {id: 'd-name', autocomplete: 'off'}), kind = startFrom();
+  openDialog('New sheet type', [labelled('Name', name, 'Like the name of the game'), labelled('Start from', kind)], () => {
+    const n = name.value.trim(), v = kind.value; if (!n) return ['Type a name.', 'd-name'];
+    const s = clean(v.startsWith('type:') ? clone(book.get(v.slice(5)).sheet) : (v === 'blank' ? blankTemplate : GAMES[v].make)(), n); s.type = true; s.base = '';
+    layout = true; closeDialog(); addSheet(s, 'Created the sheet type ' + n + '. Editing is on.');
+  }, 'Create');
+}
+function toTypeDialog() {
+  const from = sheet(), name = h('input', {id: 'd-name', autocomplete: 'off', value: from.name}), empty = h('input', {type: 'checkbox', id: 'd-empty', checked: true});
+  openDialog('Make a sheet type', [labelled('Name', name), h('div', {class: 'row'}, empty, h('label', {for: 'd-empty'}, 'Empty the text boxes'))], () => {
+    const n = name.value.trim(); if (!n) return ['Type a name.', 'd-name'];
+    const s = clean(clone(from), n); s.type = true; s.base = '';
+    if (empty.checked) for (const f of allFields(s)) if (f.type === 'text' || f.type === 'notes') f.value = '';
+    layout = true; closeDialog(); addSheet(s, 'Created the sheet type ' + n + '. Editing is on.');
+  }, 'Create');
+}
+/* Adds pages, tabs, values and guides the type has and this sheet doesn't. Never changes or removes anything. */
+function addMissing() {
+  const s = sheet(), type = book.get(s.base).sheet, before = clone(s), have = new Set(allFields(s).flatMap(f => [f.key, ...names(f).map(x => x[0])])), sid = cur.id, added = [];
+  const same = (list, x) => list.find(y => y.id === x.id) || list.find(y => y.title === x.title);
+  for (const p of fromType(s.base, type.name).pages) for (const t of p.tabs) {
+    const fresh = t.fields.filter(f => ![f.key, ...names(f).map(x => x[0])].some(k => have.has(k))); if (!fresh.length) continue;
+    let page = same(s.pages, p); if (!page) s.pages.push(page = {id: p.id, title: p.title, tabs: []});
+    let tab = same(page.tabs, t); if (!tab) page.tabs.push(tab = {id: t.id, title: t.title, fields: []});
+    for (const f of fresh) {
+      const all = t.fields, prev = all.slice(0, all.indexOf(f)).reverse().map(x => tab.fields.findIndex(y => y.key === x.key)).find(i => i >= 0);
+      tab.fields.splice(prev === undefined ? (all[0] === f ? 0 : tab.fields.length) : prev + 1, 0, f); added.push(f.label);
+    }
+  }
+  for (const g of type.guides) if (!s.guides.some(x => x.id === g.id || x.title === g.title)) { s.guides.push(clone(g)); added.push(g.title); }
+  if (!added.length) { say('Nothing new in ' + type.name + '.'); return; }
+  touch(); setUndo('adding what is new', () => { const b = book.get(sid); if (b) { b.sheet = before; touch(sid); } }); draw('add-new');
+  say('Added ' + added.slice(0, 5).join(', ') + (added.length > 5 ? ' and ' + (added.length - 5) + ' more' : '') + '.');
+}
+const filePicker = () => h('input', {type: 'file', id: 'file', accept: '.json,application/json', hidden: true, onchange: async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { const s = clean(JSON.parse(await file.text())); addSheet(s, 'Opened ' + s.name + '.'); }
+  catch (err) { say('That file didn\u2019t open. ' + (err instanceof SyntaxError ? 'It is not a sheet.' : err.message)); }
+}});
+function addSheet(s, message) { const id = uid(); book.set(id, {rev: 0, dirty: true, edits: 0, sheet: s}); touch(id); go('#/' + id); say(message); }
+function optionsPage() {
+  const id = cur.id, b = book.get(id);
+  const kinds = types().filter(([k]) => k !== id), based = !b.sheet.type && book.has(b.sheet.base) && book.get(b.sheet.base).sheet.type;
+  return [...(b.sheet.type ? [h('h2', {}, 'Sheet type'), h('p', {}, 'New sheets copy its pages, values and guides. What you put in its lists shows up under Find and Library on those sheets.'), h('div', {class: 'row'}, btn('New sheet from this', () => newDialog(id), {class: 'main'}))] : []),
+    h('h2', {}, 'Guides'), h('div', {class: 'row'}, guides().map(g => btn(g.title, () => startGuide(g))), btn('Edit guides', guidesDialog, {id: 'edit-guides'})),
+    h('div', {class: 'line', style: 'max-width:30rem;margin-top:.5rem'}, h('label', {for: 'o-lib'}, 'Rules in the library'), h('select', {id: 'o-lib', onchange: e => { b.sheet.lib = e.target.value; touch(); }}, [['', 'None'], ...Object.entries(LIBS).map(([v, l]) => [v, l.name])].map(([v, l]) => h('option', {value: v, selected: v === b.sheet.lib}, l)))),
+    ...(!b.sheet.type ? [h('h2', {}, 'Sheet type'), kinds.length > 0 && h('div', {class: 'line', style: 'max-width:30rem'}, h('label', {for: 'o-type'}, 'Type'), h('select', {id: 'o-type', onchange: e => { b.sheet.base = e.target.value; touch(); draw('o-type'); }}, h('option', {value: ''}, 'None'), kinds.map(([k, x]) => h('option', {value: k, selected: k === b.sheet.base}, x.sheet.name)))),
+      h('div', {class: 'row', style: 'margin-top:.5rem'}, based && btn('Add what\u2019s new in the type', addMissing, {id: 'add-new'}), btn('Make a sheet type from this', toTypeDialog))] : []),
+    h('h2', {}, b.sheet.type ? 'This sheet type' : 'This sheet'), h('div', {class: 'row'},
+    btn('Rename', () => { const n = h('input', {id: 'd-name', value: b.sheet.name, autocomplete: 'off'}); openDialog('Rename', [labelled('Name', n)], () => { if (!n.value.trim()) return ['Type a name.', 'd-name']; b.sheet.name = n.value.trim(); touch(); closeDialog(); draw('rename'); say('Renamed.'); }); }, {id: 'rename'}),
+    btn('Duplicate', () => { const s = clone(b.sheet); s.name += ' copy'; addSheet(s, 'Created ' + s.name + '.'); }),
+    btn('Save to a file', () => {
+      const a = h('a', {href: URL.createObjectURL(new Blob([JSON.stringify(b.sheet, null, 2)], {type: 'application/json'})), download: slug(b.sheet.name) + '.json'});
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 10000); say('Saved ' + a.download + '.');
+    }),
+    btn('Delete', () => {
+      if (!confirm('Delete ' + b.sheet.name + '?')) return;
+      book.delete(id); store(PRE + id, null);
+      if (b.rev || b.dirty) store(GONE, JSON.stringify([...gone(), id]));
+      setUndo('delete of ' + b.sheet.name, () => { // comes back as a fresh sheet, so it can't clash with the deletion
+        const n = uid(); book.set(n, {rev: 0, dirty: true, edits: 0, sheet: b.sheet}); touch(n);
+        for (const [k, x] of book) if (x.sheet.base === id) { x.sheet.base = n; touch(k); } return '#/' + n;
+      });
+      go('#/sheets', true, 'undo'); say('Deleted ' + b.sheet.name + '.'); sync();
+    }, {class: 'danger'})), ...display()];
+}
+
+/* ---------- Guides: the sheet's own values, a few at a time ----------
+   run remembers which steps were picked and how the sheet was before, so the end can list or undo every change. */
+const RUN = 'sheet2-guide';
+let run = null; try { run = JSON.parse(load(RUN)); } catch (e) { /* none */ }
+const keepRun = () => store(RUN, run && JSON.stringify(run));
+function guides() {
+  const g = sheet().guides;
+  if (g.length) return g;
+  const steps = sheet().pages.flatMap(p => p.tabs.map(t => ({title: p.tabs.length > 1 ? p.title + ', ' + t.title : p.title, hint: '', on: false, refs: t.fields.filter(f => f.type !== 'totals' && f.type !== 'calc').map(f => f.key)}))).filter(x => x.refs.length);
+  return steps.length ? [{id: 'setup', title: 'Fill in', kind: 'create', steps}, {id: 'change', title: 'Change', kind: 'level', steps}] : [];
+}
+const guidePath = (g, at) => '#/' + [cur.id, 'guide', g.id, at].join('/');
+/* Long steps are split so each screen stays short. */
+function screens(g, picked) {
+  return g.steps.filter((x, i) => !picked || picked.includes(i)).flatMap(x => {
+    const fs = x.refs.map(byKey).filter(Boolean), out = [], size = fs.length > 10 ? 9 : 10;
+    for (let i = 0; i < fs.length; i += size) out.push({...x, fields: fs.slice(i, i + size), part: fs.length > size ? ', part ' + (i / 9 + 1) : ''});
+    return out;
+  });
+}
+function startGuide(g) {
+  run = {sheet: cur.id, guide: g.id, picked: null, before: clone(sheet())}; keepRun(); touch(); // saved so the guide can be found again after a reload
+  go(guidePath(g, g.kind === 'level' ? 'pick' : '1'), false, 'step-h');
+}
+function guidePage(gid, at) {
+  const g = guides().find(x => x.id === gid);
+  if (!g || !run || run.sheet !== cur.id || run.guide !== gid) return {title: 'Guide', body: [h('p', {}, 'This guide has ended.'), h('p', {}, h('a', {href: '#/' + cur.id}, 'Back to the sheet'))]};
+  cur.guide = g; cur.tab = {title: ''};
+  const to = x => go(guidePath(g, x), false, 'step-h');
+  const stop = () => { run = null; keepRun(); go('#/' + cur.id); say('Stopped. Changes so far are kept.'); };
+  if (at === 'pick') {
+    const lv = byKey('level'), level = lv && lv.type === 'number' && h('input', {id: 'g-level', type: 'number', inputmode: 'numeric', value: run.level ?? (+lv.value || 0) + 1});
+    const boxes = g.steps.map((x, i) => h('input', {type: 'checkbox', id: 'g-' + i, checked: run.picked ? run.picked.includes(i) : x.on}));
+    return {title: g.title, body: [level && h('div', {class: 'line'}, h('label', {for: 'g-level'}, 'New level'), level),
+      h('h2', {id: 'step-h', tabindex: -1}, 'What changed?'), h('div', {class: 'grid'}, boxes.map((b, i) => h('div', {class: 'row', style: 'min-height:2.75rem'}, b, h('label', {for: b.id}, g.steps[i].title)))),
+      h('div', {class: 'row', style: 'margin-top:.7rem'}, btn('Next', () => {
+        const picked = boxes.flatMap((b, i) => b.checked ? [i] : []);
+        if (level && num(level.value) !== '') { run.level = num(level.value); lv.value = run.level; touch(); }
+        if (!picked.length && !level) { say('Pick at least one.'); return; }
+        run.picked = picked; keepRun(); to(screens(g, picked).length ? '1' : 'review');
+      }, {class: 'main'}), btn('Stop', stop))]};
+  }
+  const all = screens(g, run.picked);
+  if (at === 'review') {
+    const {changes, also} = differences(run.before, sheet());
+    return {title: g.title, body: [h('h2', {id: 'step-h', tabindex: -1}, 'What changed'), changes.length ? h('ul', {}, changes.map(c => h('li', {}, c))) : h('p', {}, 'Nothing changed.'),
+      ...(g.kind === 'level' && also.length ? [h('h2', {}, 'This also changed'), h('ul', {}, also.map(c => h('li', {}, c)))] : []),
+      h('div', {class: 'row', style: 'margin-top:.7rem'}, btn('Done', () => { run = null; keepRun(); go('#/' + cur.id); say(g.title + ' finished.'); }, {class: 'main'}),
+        btn('Back', () => to(all.length ? all.length : 'pick')),
+        changes.length > 0 && btn('Undo all of it', () => {
+          const b = book.get(cur.id), now = b.sheet; b.sheet = clean(run.before); touch(); const sid = cur.id; run = null; keepRun();
+          setUndo('taking back ' + g.title.toLowerCase(), () => { book.get(sid).sheet = now; touch(sid); }); go('#/' + sid); say('Everything is back to how it was.');
+        }, {class: 'danger'}))]};
+  }
+  const i = Math.min(Math.max(1, parseInt(at, 10) || 1), Math.max(1, all.length)), sc = all[i - 1];
+  if (!sc) return {title: g.title, body: [h('h2', {id: 'step-h', tabindex: -1}, 'No steps'), btn('Stop', stop)]};
+  cur.tab = {title: sc.title}; if (g.kind === 'create') sc.fields.forEach(startValue);
+  return {title: g.title, body: [h('h2', {id: 'step-h', tabindex: -1}, 'Step ' + i + ' of ' + all.length + ': ' + sc.title + sc.part), sc.hint && h('p', {class: 'hint'}, sc.hint),
+    h('div', {class: 'grid'}, sc.fields.map(f => drawField(f, cur.tab))), sc.fields.some(f => f.key === 'features') && classHelp(g),
+    h('div', {class: 'row', style: 'margin-top:1rem'}, btn('Next', () => to(i < all.length ? i + 1 : 'review'), {class: 'main'}), btn('Back', () => i > 1 ? to(i - 1) : g.kind === 'level' ? to('pick') : stop(), {hidden: i === 1 && g.kind !== 'level'}), btn('Stop', stop))]};
+}
+/* At level 1, fills in an empty maximum from its starting formula. It follows later changes until someone types over it. */
+function startValue(f) {
+  if (f.type !== 'tracker' || !f.start) return;
+  run.auto = run.auto || {};
+  if (f.max !== '' && f.max !== run.auto[f.id]) return;
+  try { const get = evaluator(); if (get('level') !== 1) return; const v = compute(f.start, get); if (v !== f.max) { f.max = f.value = run.auto[f.id] = v; keepRun(); touch(); } } catch (e) { /* leave it empty */ }
+}
+/* In a guide, trackers are about the maximum. */
+function guideTracker(f, id, line) {
+  if (f.max === '' && !f.start) { line(h('label', {for: id}, f.label), h('input', {id, type: 'number', step: 'any', value: f.value, oninput: e => { f.value = num(e.target.value); edited(); }})); return; }
+  const max = h('input', {id, type: 'number', step: 'any', inputmode: 'numeric', value: f.max, oninput: e => { const full = f.value === f.max || cur.guide.kind === 'create'; f.max = num(e.target.value); if (full) f.value = f.max; edited(); }});
+  line(h('label', {for: id}, f.label + ' maximum'), max);
+  if (cur.guide.kind !== 'level') return;
+  const gain = h('input', {id: id + '-gain', type: 'number', inputmode: 'numeric', value: 1, style: 'width:4.5rem'});
+  line(h('label', {for: gain.id}, 'Gained'), h('div', {class: 'row'}, gain, btn(['Add', vh(' to ' + f.label + ' maximum')], () => {
+    const n = +gain.value || 0; f.max = (+f.max || 0) + n; f.value = (+f.value || 0) + n; max.value = f.max; edited(); say(f.label + ' ' + amountText(f));
+  })));
+}
+function differences(was, now) {
+  const a = evaluator(was), b = evaluator(now), old = new Map(allFields(was).map(f => [f.id, f])), out = [], also = [];
+  const plain = (f, get) => f.type === 'tracker' ? amountText(f) : f.type === 'score' ? show(+f.value || 0) + ' (' + get.text(f.key + '_mod') + ')' : ['text', 'choice'].includes(f.type) ? f.value.trim() || 'empty' : f.type === 'check' ? (f.value ? 'yes' : 'no') : get.text(f.key);
+  for (const f of allFields(now)) {
+    const o = old.get(f.id);
+    if (!o || f.type === 'totals') continue;
+    if (f.type === 'list') {
+      const had = new Map(o.items.map(x => [x.id, x]));
+      for (const it of f.items) { const x = had.get(it.id); if (!x) out.push('Added ' + f.item + ' ' + itemName(f, it)); else if (JSON.stringify(x.v) !== JSON.stringify(it.v)) out.push('Changed ' + f.item + ' ' + itemName(f, it)); had.delete(it.id); }
+      for (const x of had.values()) out.push('Removed ' + f.item + ' ' + itemName(o, x));
+    } else if (f.type === 'notes') { if (o.value !== f.value) out.push('Changed ' + f.label.toLowerCase()); }
+    else { const x = plain(o, a), y = plain(f, b); if (x !== y) (f.type === 'calc' || (f.type === 'skill' && f.level === o.level) ? also : out).push(f.label + ': ' + x + ' to ' + y); }
+  }
+  return {changes: out, also};
+}
+function guidesDialog() {
+  const sh = sheet(), all = clone(guides());
+  if (!all.length) { say('Add some values to the sheet first.'); return; }
+  const areas = all.map((g, i) => h('textarea', {id: 'd-g' + i, autocapitalize: 'off', spellcheck: 'false', value: g.steps.map(x => (x.on ? '* ' : '') + x.title + ': ' + x.refs.join(', ') + (x.hint ? ' | ' + x.hint : '')).join('\n')}));
+  openDialog('Edit guides', [h('p', {class: 'hint'}, 'One step per line: a title, a colon, then short names. Add | and a reminder if you like. Start with * to tick it already.'), ...all.map((g, i) => labelled(g.title, areas[i])),
+    h('details', {}, h('summary', {}, 'All short names'), h('ul', {}, allFields().filter(f => f.type !== 'totals').map(f => h('li', {}, f.key + ': ' + f.label))))], () => {
+    for (const [i, g] of all.entries()) {
+      const steps = [];
+      for (const line of areas[i].value.split('\n').map(x => x.trim()).filter(Boolean)) {
+        const m = /^(\*\s*)?([^:|]+):([^|]*)(?:\|(.*))?$/.exec(line), refs = m ? m[3].split(/[\s,]+/).filter(Boolean) : [], bad = refs.find(k => !byKey(k));
+        if (!m || !refs.length) return ['This line doesn\u2019t work: ' + line, 'd-g' + i];
+        if (bad) return ['There is no \u201c' + bad + '\u201d on this sheet.', 'd-g' + i];
+        steps.push({title: m[2].trim(), refs, on: !!m[1], hint: (m[4] || '').trim()});
+      }
+      g.steps = steps;
+    }
+    sh.guides = all.map(g => ({...g, id: goodId(g.id)})).filter(g => g.steps.length); touch(); closeDialog(); draw('edit-guides'); say('Saved guides.');
+  });
+}
+
+/* ---------- Text with simple formatting ---------- */
+function inline(t) {
+  return t.split(/(\*\*[^*]+\*\*|\*[^*\s][^*]*\*)/).filter(Boolean).map(x => /^\*\*.+\*\*$/.test(x) ? h('strong', {}, x.slice(2, -2)) : /^\*[^*]+\*$/.test(x) ? h('em', {}, x.slice(1, -1)) : x);
+}
+function md(text, heading = 'h3') {
+  const out = [], lines = String(text).split('\n');
+  const cells = l => l.trim().replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  for (let i = 0; i < lines.length;) {
+    const l = lines[i], m = /^#{1,6}\s+(.*)$/.exec(l), take = test => { const a = []; while (i < lines.length && test(lines[i])) a.push(lines[i++]); return a; };
+    if (!l.trim()) i++;
+    else if (m) { out.push(h(heading, {}, inline(m[1]))); i++; }
+    else if (/^\s*\|.*\|/.test(l)) {
+      const rows = take(x => /^\s*\|/.test(x)).map(cells), head = rows[0].some(Boolean) ? rows[0] : null;
+      out.push(h('table', {}, head && h('thead', {}, h('tr', {}, head.map(c => h('th', {scope: 'col'}, inline(c))))), h('tbody', {}, rows.slice(1).filter(x => !x.every(c => /^:?-*:?$/.test(c))).map(x => h('tr', {}, x.map((c, n) => head || n ? h('td', {}, inline(c)) : h('th', {scope: 'row'}, inline(c))))))));
+    } else if (/^\s*[-*\u2022]\s+/.test(l)) out.push(h('ul', {}, take(x => /^\s*[-*\u2022]\s+/.test(x)).map(x => h('li', {}, inline(x.replace(/^\s*[-*\u2022]\s+/, ''))))));
+    else out.push(h('p', {}, inline(take(x => x.trim() && !/^#{1,6}\s|^\s*\||^\s*[-*\u2022]\s/.test(x)).join('\n') || lines[i++])));
+  }
+  return out;
+}
+
+/* ---------- Library: rules that may be shared, and things from the person's other sheets ---------- */
+let cameFrom = '';
+const libs = new Map(), looking = new Map();
+function getLib(name) {
+  if (!libs.has(name)) libs.set(name, fetch('/lib/' + name + '.json').then(r => { if (!r.ok) throw Error('Not found'); return r.json(); }).then(d => { libs.set(name, d); return d; }).catch(e => { libs.delete(name); throw e; }));
+  return libs.get(name);
+}
+/* Runs once the rules are here, and only if the same page is still showing. */
+function whenLib(name, then) {
+  const at = location.hash, d = getLib(name);
+  if (!(d instanceof Promise)) { then(d); return; }
+  d.then(x => { if (location.hash === at) then(x); }, () => { if (location.hash === at) then(null); });
+}
+/* Lists with the same short name on other sheets, so something typed once can be used again. */
+function asEntries(o, sheetName) {
+  const group = o.cols.find(c => c.flag === 'group');
+  return o.items.map(it => {
+    const v = {}; let d = ''; o.cols.slice(1).forEach(c => { if (c.type === 'notes' && !d) d = it.v[c.id]; else v[c.label] = it.v[c.id]; });
+    return {n: itemName(o, it), d, v, g: sheetName || (group && it.v[group.id].trim() ? (group.type === 'text' ? '' : group.label + ' ') + it.v[group.id].trim() : '')};
+  });
+}
+function mine() {
+  const out = [], base = book.get(sheet().base);
+  if (base && base.sheet.type) for (const f of allFields(base.sheet)) if (f.type === 'list' && f.items.length)
+    out.push({id: 'type_' + f.key, title: base.sheet.name + ': ' + f.label, to: f.key, own: true, entries: asEntries(f).sort((a, b) => a.n.localeCompare(b.n, undefined, {numeric: true}))});
+  for (const f of allFields().filter(x => x.type === 'list')) {
+    const seen = new Set(f.items.map(it => itemName(f, it).toLowerCase())), entries = [];
+    for (const [id, b] of book) if (id !== cur.id && !b.sheet.type) for (const o of allFields(b.sheet)) if (o.type === 'list' && o.key === f.key) for (const e of asEntries(o, b.sheet.name)) {
+      if (!seen.has(e.n.toLowerCase())) { seen.add(e.n.toLowerCase()); entries.push(e); }
+    }
+    if (entries.length) out.push({id: 'mine_' + f.key, title: 'My other sheets: ' + f.label, to: f.key, entries});
+  }
+  return out;
+}
+function libKind(f) {
+  const l = LIBS[sheet().lib], own = mine();
+  if (own.some(k => k.own && k.to === f.key)) return 'type_' + f.key;
+  if (l && l.to[f.key] && !LOCAL) return l.to[f.key];
+  return own.some(k => k.to === f.key) ? 'mine_' + f.key : '';
+}
+/* Puts an entry in its list on the sheet. Things that are counted go up by one if already there. */
+function addEntry(kind, e) {
+  const f = kind.to && allFields().find(x => x.type === 'list' && x.key === kind.to); if (!f) return;
+  const same = f.items.find(x => itemName(f, x).toLowerCase() === e.n.toLowerCase()), count = f.cols.find(c => c.flag === 'count'), sid = cur.id;
+  if (same && !count) { say(e.n + ' is already in ' + f.label + '.'); return; }
+  if (same) { const old = same.v[count.id]; same.v[count.id] = String((old.trim() === '' ? 1 : +old || 0) + 1); touch(); setUndo('adding ' + e.n, () => { same.v[count.id] = old; touch(sid); }); say(e.n + ' ' + same.v[count.id]); return; }
+  const it = {id: uid(), v: {}}, v = e.v || {}, text = f.cols.find(c => c.type === 'notes');
+  f.cols.forEach(c => { const x = Object.hasOwn(v, c.label) ? v[c.label] : c === count && c.label === 'Quantity' ? '1' : ''; it.v[c.id] = c.type === 'checkbox' ? x === true : str(x); });
+  it.v[f.cols[0].id] = e.n; if (text) it.v[text.id] = e.d || '';
+  f.items.push(it); touch();
+  setUndo('adding ' + e.n, () => { f.items = f.items.filter(x => x !== it); touch(sid); });
+  say('Added ' + e.n + ' to ' + f.label + '.');
+}
+const canAdd = kind => !!kind.to && allFields().some(f => f.type === 'list' && f.key === kind.to);
+function libraryPage(kid, eid) {
+  const body = h('div', {}, h('p', {}, 'Loading.')), own = mine(), name = sheet().lib, back = cameFrom && cameFrom.startsWith('#/' + cur.id + '/') ? cameFrom : '#/' + cur.id;
+  const show = data => {
+    const kinds = [...own.filter(k => k.own), ...(data ? data.kinds : []), ...own.filter(k => !k.own)];
+    if (!kinds.length) { body.replaceChildren(h('p', {}, name ? 'The rules could not be loaded. Check the connection.' : 'Nothing here yet. Lists from this sheet\u2019s type and from your other sheets show up here, so you can type something once and use it again.')); return; }
+    const kind = kinds.find(k => k.id === kid) || kinds[0], e = eid !== undefined && kind.entries[+eid];
+    if (e) { body.replaceChildren(...libraryEntry(kind, e).filter(Boolean)); const t = $('item-h'); if (t) t.focus({preventScroll: true}); return; }
+    const was = looking.get(kind.id) || {text: '', group: '', shown: 10}; looking.set(kind.id, was);
+    const groups = [...new Set(kind.entries.flatMap(x => x.c ? x.c : x.k ? [x.k] : x.g ? [x.g] : []))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true}));
+    const lv = kind.entries.some(x => x.v && x.v.Level) ? [...new Set(kind.entries.map(x => x.v && x.v.Level).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, {numeric: true})) : [];
+    const pick = (id, label, all, key) => all.length > 1 && h('div', {class: 'line'}, h('label', {for: id}, label), h('select', {id, onchange: ev => { was[key] = ev.target.value; was.shown = 10; list(); }}, [['', 'All'], ...all.map(x => [x, x])].map(([v, t]) => h('option', {value: v, selected: v === (was[key] || '')}, t))));
+    const found = h('p', {role: 'status'}), ul = h('ul', {class: 'items'}), more = btn('Show more', () => { const n = was.shown; was.shown += 10; list(); const x = ul.children[n]; if (x) x.querySelector('a').focus(); });
+    let timer2;
+    const list = () => {
+      const q = was.text.trim().toLowerCase();
+      let hits = kind.entries.map((x, i) => [x, i]).filter(([x]) => (!was.group || (x.c ? x.c.includes(was.group) : (x.k || x.g) === was.group)) && (!was.level || (x.v && x.v.Level === was.level)));
+      if (q) hits = [...hits.filter(([x]) => x.n.toLowerCase().startsWith(q)), ...hits.filter(([x]) => !x.n.toLowerCase().startsWith(q) && x.n.toLowerCase().includes(q)), ...(q.length > 3 ? hits.filter(([x]) => !x.n.toLowerCase().includes(q) && x.d.toLowerCase().includes(q)) : [])];
+      ul.replaceChildren(...hits.slice(0, was.shown).map(([x, i]) => h('li', {class: 'count'}, h('a', {href: path('library', {id: kind.id}, String(i)), id: 'i-' + i}, x.n, x.l ? h('span', {}, ', ' + x.k + ' ' + x.l[0]) : x.g ? h('span', {}, ', ' + x.g) : null), canAdd(kind) && btn(['Add', vh(' ' + x.n)], () => addEntry(kind, x)))));
+      more.hidden = hits.length <= was.shown;
+      clearTimeout(timer2); timer2 = setTimeout(() => { found.textContent = hits.length + ' found'; }, 400);
+    };
+    body.replaceChildren(...[h('div', {class: 'line'}, h('label', {for: 'l-kind'}, 'Look in'), h('select', {id: 'l-kind', onchange: ev => go(path('library', {id: ev.target.value}), true, 'l-kind')}, kinds.map(k => h('option', {value: k.id, selected: k === kind}, k.title)))),
+      h('div', {class: 'line'}, h('label', {for: 'l-text'}, 'Search'), h('input', {id: 'l-text', type: 'search', autocomplete: 'off', value: was.text, oninput: ev => { was.text = ev.target.value; was.shown = 10; list(); }})),
+      pick('l-group', kind.entries.some(x => x.c || x.k) ? 'Class' : kind.id.startsWith('mine_') ? 'Sheet' : 'Kind', groups, 'group'), pick('l-level', 'Level', lv, 'level'), h('h2', {}, kind.title), found, ul, more].filter(Boolean));
+    list();
+  };
+  if (name) whenLib(name, show); else show(null);
+  return {title: 'Library', body: [h('p', {}, h('a', {href: back}, run && run.sheet === cur.id && back.includes('/guide/') ? 'Back to the guide' : 'Back to the sheet')), body, h('p', {}, h('a', {href: '#/credits'}, 'Credits'))]};
+}
+function libraryEntry(kind, e) {
+  const facts = Object.entries(e.v || {}).filter(([, v]) => v !== '' && v !== false).map(([k, v]) => v === true ? k : k + ': ' + v);
+  const levels = Object.keys(e.table || {}).map(Number).sort((a, b) => a - b), cols = [...new Set(levels.flatMap(l => Object.keys(e.table[l])))];
+  return [h('p', {}, h('a', {href: path('library', {id: kind.id})}, 'Back to ' + kind.title)), h('h2', {id: 'item-h', tabindex: -1}, e.n), (e.k || e.g) && h('p', {}, e.k ? e.k + ' level ' + e.l.join(', ') : e.g),
+    canAdd(kind) && h('p', {}, btn(['Add', vh(' ' + e.n)], () => addEntry(kind, e), {class: 'main'})), facts.length > 0 && h('ul', {}, facts.map(x => h('li', {}, x))), h('div', {class: 'text'}, md(e.d)),
+    levels.length > 0 && h('h3', {}, 'By level'), levels.length > 0 && h('div', {class: 'text'}, h('table', {}, h('thead', {}, h('tr', {}, ['Level', ...cols].map(c => h('th', {scope: 'col'}, c)))), h('tbody', {}, levels.map(l => h('tr', {}, h('th', {scope: 'row'}, String(l)), cols.map(c => h('td', {}, e.table[l][c] || ''))))))) ];
+}
+/* In a guide: what the free rules list for a class at a level. Nothing is added unless asked. */
+function classHelp(g) {
+  const box = h('div', {}), name = sheet().lib; if (!name || !name.startsWith('dnd')) return box;
+  whenLib(name, data => {
+    if (!data || !run) return;
+    const classes = data.kinds.find(k => k.id === 'classes').entries, feats = data.kinds.find(k => k.id === 'features'), typed = (byKey('class') || {value: ''}).value.toLowerCase(), lvl = byKey('level');
+    const tops = classes.filter(c => !c.parent), guess = list => (list.find(c => typed.includes(c.n.toLowerCase())) || {n: ''}).n;
+    run.cls = run.cls ?? guess(tops); run.sub = run.sub ?? guess(classes.filter(c => c.parent)); run.clv = run.clv ?? (lvl ? +lvl.value || 1 : 1);
+    const pick = (id, label, value, opts, set) => h('div', {class: 'line'}, h('label', {for: id}, label), h('select', {id, onchange: e => { set(e.target.value); keepRun(); fill(); $(id).focus(); }}, ['', ...opts].map(o => h('option', {value: o, selected: o === value}, o || 'None'))));
+    const fill = () => {
+      const c = tops.find(x => x.n === run.cls), subs = classes.filter(x => x.parent === run.cls).map(x => x.n), at = g.kind === 'level' ? l => l === run.clv : l => l <= run.clv;
+      if (!subs.includes(run.sub)) run.sub = '';
+      const list = feats.entries.filter(e => c && [run.cls, run.sub].includes(e.k) && e.l.some(at)), row = c && c.table[run.clv], slots = c && c.slots[run.clv];
+      box.replaceChildren(...[h('h3', {}, 'From the free rules'), h('div', {class: 'grid'}, pick('g-cls', 'Class', run.cls, tops.map(x => x.n), v => { run.cls = v; }), subs.length > 0 && pick('g-sub', 'Subclass', run.sub, subs, v => { run.sub = v; }),
+        h('div', {class: 'line'}, h('label', {for: 'g-clv'}, 'Level in this class'), h('input', {id: 'g-clv', type: 'number', min: 1, max: 20, value: run.clv, onchange: e => { run.clv = +e.target.value || 1; keepRun(); fill(); $('g-clv').focus(); }}))),
+        row && h('p', {}, Object.entries(row).map(([k, v]) => k + ' ' + v).join(', ') + '.'),
+        slots && byKey('slots_1') && btn('Set spell slots: ' + slots.map((n, i) => n ? n + ' of level ' + (i + 1) : '').filter(Boolean).join(', '), () => {
+          const fs = slots.map((n, i) => byKey('slots_' + (i + 1))), old = fs.map(f => f && [f.value, f.max]), sid = cur.id;
+          fs.forEach((f, i) => { if (f) f.value = f.max = slots[i]; }); touch(); setUndo('setting spell slots', () => { fs.forEach((f, i) => { if (f) [f.value, f.max] = old[i]; }); touch(sid); }); say('Spell slots set.');
+        }),
+        c && !list.length && h('p', {}, 'No features at this level.'),
+        list.length > 0 && h('ul', {class: 'items'}, list.map(e => h('li', {}, h('details', {}, h('summary', {}, e.n + ', ' + e.k + ' ' + e.l.filter(at).join(', ')), h('div', {class: 'text'}, md(e.d, 'h4'))), btn(['Add', vh(' ' + e.n)], () => { addEntry(feats, e); redrawKeep('Add ' + e.n); }))))].filter(Boolean));
+    };
+    const redrawKeep = label => { const text = $('status').textContent; draw(); const b = [...document.querySelectorAll('button')].find(x => x.textContent === label); if (b) b.focus(); say(text); };
+    fill();
+  });
+  return box;
+}
+function creditsPage() {
+  const box = h('div', {}, h('p', {}, 'Loading.'));
+  fetch('/lib/credits.json').then(r => r.json()).then(all => box.replaceChildren(...all.flatMap(c => [h('h2', {}, c.name), h('p', {class: 'text'}, c.credit)])), () => box.replaceChildren(h('p', {}, 'The credits could not be loaded.')));
+  return [box, h('h2', {}, 'Fate'), h('p', {class: 'text'}, 'This work is based on Fate Core System and Fate Accelerated Edition, products of Evil Hat Productions, LLC, developed, authored, and edited by Leonard Balsera, Brian Engard, Jeremy Keller, Ryan Macklin, Mike Olson, Clark Valentine, Amanda Valentine, Fred Hicks, and Rob Donoghue, and licensed for our use under the Creative Commons Attribution 3.0 Unported license (https://creativecommons.org/licenses/by/3.0/).'),
+    h('h2', {}, 'Stormlight RPG'), h('p', {class: 'text'}, 'This is unofficial fan content, created and shared for non-commercial use. It has not been reviewed by Dragonsteel Entertainment, LLC or Brotherwise Games, LLC. The sheet has only names and formulas, with no rules text.')];
+}
+
+/* ---------- Update: change any number from one place ---------- */
+let lastWhat = '';
+function updatePage() {
+  const fs = allFields(), nums = fs.filter(f => f.type === 'tracker' || f.type === 'number');
+  const lists = fs.filter(f => f.type === 'list' && f.items.length && f.cols.some(c => c.flag === 'count'));
+  const groups = [h('optgroup', {label: 'Numbers'}, nums.map(f => h('option', {value: f.id}, f.label))), ...lists.map(f => h('optgroup', {label: f.label}, f.items.map(it => h('option', {value: f.id + ' ' + it.id}, itemName(f, it)))))];
+  const what = h('select', {id: 'u-what', onchange: () => { lastWhat = what.value; now.textContent = read(); }}, groups);
+  if (lastWhat && [...what.options].some(o => o.value === lastWhat)) what.value = lastWhat; else what.selectedIndex = 0;
+  const amount = h('input', {id: 'u-amt', type: 'number', step: 'any', value: 1}), now = h('span', {class: 'val'});
+  const target = () => {
+    const [fid, iid] = what.value.split(' '), f = fs.find(x => x.id === fid);
+    if (!iid) return f;
+    const it = f.items.find(x => x.id === iid), c = f.cols.find(x => x.flag === 'count');
+    return {type: 'tracker', label: itemName(f, it), max: '', get value() { return it.v[c.id].trim() === '' ? 1 : +it.v[c.id] || 0; }, set value(v) { it.v[c.id] = String(v); }};
+  };
+  const read = () => amountText(target());
+  const act = dir => () => {
+    const t = target(), n = +amount.value || 0, s = t.buffer && byKey(t.buffer), old = t.value, olds = s && s.value, sid = cur.id;
+    let message;
+    if (dir) message = change(t, dir, Math.abs(n)); else { t.value = n; message = t.label + ' ' + amountText(t); }
+    touch(); now.textContent = read(); setUndo('change to ' + t.label, () => { t.value = old; if (s) s.value = olds; touch(sid); }); say(message);
+  };
+  if (nums.length || lists.length) now.textContent = read();
+  const level = guides().find(g => g.kind === 'level'), trackers = fs.filter(f => f.type === 'tracker' && f.refill);
+  return [nums.length || lists.length ? h('div', {class: 'nums'}, h('h2', {}, 'Change a number'), h('div', {class: 'line'}, h('label', {for: 'u-what'}, 'What'), what),
+      h('div', {class: 'line'}, h('span', {class: 'lbl'}, 'Now'), now), h('div', {class: 'line'}, h('label', {for: 'u-amt'}, 'Amount'), amount),
+      h('div', {class: 'row'}, btn('Take away', act(-1)), btn('Add', act(1)), btn('Set to this', act(0)))) : h('p', {}, 'No numbers yet.'),
+    trackers.length > 0 && h('h2', {}, 'Rest'), trackers.length > 0 && btn('Rest', restDialog, {id: 'rest'}), level && h('h2', {}, level.title), level && btn(level.title, () => startGuide(level))];
+}
+function restDialog() {
+  const low = allFields().filter(f => f.type === 'tracker' && f.refill && f.max !== '' && (+f.value || 0) < f.max);
+  if (!low.length) { say('Everything is already full.'); return; }
+  const boxes = low.map((f, i) => h('input', {type: 'checkbox', id: 'd-r' + i, checked: f.refill}));
+  openDialog('Rest', [h('p', {}, 'Refill these:'), ...boxes.map((b, i) => h('div', {class: 'row'}, b, h('label', {for: b.id}, low[i].label + ' ' + amountText(low[i]))))], () => {
+    const picked = low.filter((f, i) => boxes[i].checked), old = picked.map(f => f.value), sid = cur.id;
+    if (!picked.length) return ['Pick at least one.', 'd-r0'];
+    picked.forEach(f => { f.value = f.max; }); touch(); closeDialog(); draw('rest');
+    setUndo('rest', () => { picked.forEach((f, i) => { f.value = old[i]; }); touch(sid); }); say('Refilled ' + picked.map(f => f.label).join(', ') + '.');
+  }, 'Refill');
+}
+
+/* ---------- Undo ---------- */
+let undoAction = null;
+function setUndo(label, fn) { undoAction = fn; const u = $('undo'); u.hidden = !fn; u.replaceChildren('Undo', vh(' ' + label)); u.dataset.label = label; $('bar').classList.toggle('none', !fn && !$('status').textContent); }
+$('undo').onclick = () => { const fn = undoAction, label = $('undo').dataset.label; setUndo('', null); const to = fn(); if (to) go(to); else draw('h1'); say('Undid ' + label + '.'); };
+
+/* ---------- Dialogs ---------- */
+const labelled = (label, input, hint) => {
+  if (hint) input.setAttribute('aria-describedby', input.id + '-h');
+  return h('div', {}, h('label', {for: input.id}, label), hint && h('p', {class: 'hint', id: input.id + '-h'}, hint), h('div', {}, input));
+};
+function openDialog(title, body, onsave, saveText = 'Save', extra) {
+  const d = $('dlg'), err = h('p', {class: 'err', role: 'alert', id: 'dlg-err'});
+  const form = h('form', {novalidate: true, onsubmit: e => {
+    e.preventDefault(); d.querySelectorAll('[aria-invalid]').forEach(x => x.removeAttribute('aria-invalid')); err.textContent = '';
+    const bad = onsave();
+    if (bad) { err.textContent = bad[0]; const x = $(bad[1]); if (x) { for (let q = x.closest('details'); q; q = q.parentElement.closest('details')) q.open = true; x.setAttribute('aria-invalid', 'true'); x.focus(); } }
+  }}, ...body, err, h('div', {class: 'row'}, h('button', {class: 'main'}, saveText), btn('Cancel', () => d.close()), extra));
+  d.replaceChildren(h('h2', {id: 'dlg-h'}, title), form); d.showModal();
+  const first = form.querySelector('input,select,textarea'); if (first) first.focus();
+}
+const closeDialog = () => $('dlg').close();
+$('dlg').addEventListener('close', () => { if (!$('dlg').open) $('dlg').replaceChildren(); });
+const position = (others, at) => { const s = h('select', {id: 'd-pos'}, h('option', {value: 0}, 'First'), others.map((x, i) => h('option', {value: i + 1}, 'After ' + (x.title || x.label)))); s.value = String(at < 0 ? others.length : at); return s; };
+
+function partDialog(kind, all, part) { // a page or a tab
+  const others = all.filter(x => x !== part), name = h('input', {id: 'd-name', value: part ? part.title : '', autocomplete: 'off'}), pos = position(others, part ? all.indexOf(part) : -1);
+  const page = cur.page, tab = cur.tab;
+  openDialog((part ? 'Edit ' : 'Add ') + kind, [labelled('Name', name), labelled('Position', pos)], () => {
+    if (!name.value.trim()) return ['Type a name.', 'd-name'];
+    const x = part || (kind === 'page' ? {id: uid(), tabs: [{id: uid(), title: name.value.trim(), fields: []}]} : {id: uid(), fields: []});
+    if (kind === 'page' && part && part.tabs.length === 1 && part.tabs[0].title === part.title) part.tabs[0].title = name.value.trim();
+    x.title = name.value.trim();
+    if (part) all.splice(all.indexOf(part), 1);
+    all.splice(+pos.value, 0, x); touch(); closeDialog();
+    go(kind === 'page' ? path(x) : path(page, x), true); say((part ? 'Saved ' : 'Added ') + x.title + '.');
+  }, part ? 'Save' : 'Add', part && all.length > 1 && btn('Delete', () => {
+    const i = all.indexOf(part), sid = cur.id; all.splice(i, 1); touch(); closeDialog();
+    setUndo('delete of ' + part.title, () => { all.splice(Math.min(i, all.length), 0, part); touch(sid); });
+    go(kind === 'page' ? '#/' + sid : path(page), true, 'undo'); say('Deleted ' + part.title + '.');
+  }, {class: 'danger'}));
+}
+/* One item per line, values split by |, in the order of the list's own values. */
+function manyDialog(f) {
+  const text = h('textarea', {id: 'd-many', autocomplete: 'off', rows: 8});
+  openDialog('Add several ' + f.label.toLowerCase(), [labelled('One per line', text, 'Put | between values: ' + f.cols.map(c => c.label).join(' | '))], () => {
+    const fresh = [], sid = cur.id, get = evaluator();
+    for (const l of text.value.split('\n').map(x => x.trim()).filter(Boolean)) {
+      const parts = l.split('|').map(x => x.trim()), it = {id: uid(), v: {}};
+      if (!parts[0]) return ['This line has no name: ' + l, 'd-many'];
+      if (parts.length > f.cols.length) return ['This line has too many values: ' + l, 'd-many'];
+      for (const [i, c] of f.cols.entries()) {
+        const x = parts[i] || '';
+        if (c.type === 'number' && x && !Number.isFinite(+x)) return [c.label + ' has to be a number: ' + l, 'd-many'];
+        if (c.type === 'roll' && x) try { rollText(x, get); } catch (e) { return [c.label + ' doesn\u2019t work: ' + l, 'd-many']; }
+        it.v[c.id] = c.type === 'checkbox' ? /^(yes|y|x|true)$/i.test(x) : x;
+      }
+      fresh.push(it);
+    }
+    if (!fresh.length) return ['Type at least one line.', 'd-many'];
+    f.items.push(...fresh); touch(); closeDialog(); setUndo('adding ' + fresh.length, () => { f.items = f.items.filter(x => !fresh.includes(x)); touch(sid); });
+    draw('f-' + f.id + '-many'); say('Added ' + fresh.length + ' to ' + f.label + '.');
+  }, 'Add');
+}
+function fieldDialog(field, back) {
+  const places = sheet().pages.flatMap(p => p.tabs.map(t => ({t, title: p.tabs.length > 1 ? p.title + ', ' + t.title : p.title})));
+  const home = (field && allTabs().find(t => t.fields.includes(field))) || cur.tab, f = field ? clone(field) : {type: 'text'};
+  const name = h('input', {id: 'd-name', value: f.label || '', autocomplete: 'off'});
+  const type = h('select', {id: 'd-type'}, Object.entries(TYPES).map(([v, t]) => h('option', {value: v}, t)));
+  type.value = f.type;
+  const code = {autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false'};
+  const key = h('input', {id: 'd-key', value: f.key || '', ...code}), keyBox = labelled('Short name for formulas (optional)', key);
+  const where = h('select', {id: 'd-where'}, places.map((p, i) => h('option', {value: i}, p.title))), posBox = h('div', {}), settings = h('div', {});
+  where.value = String(places.findIndex(p => p.t === home));
+  const fillPos = () => { const t = places[+where.value].t; posBox.replaceChildren(labelled('Position', position(t.fields.filter(x => x !== field), t.fields.indexOf(field)))); };
+  where.onchange = fillPos; fillPos();
+  const input = (id, l, value, hint) => labelled(l, h('input', {id, value, ...code}), hint), area = (id, l, value, hint) => labelled(l, h('textarea', {id, value, ...code}), hint);
+  const tick = (id, l, on) => h('div', {class: 'row'}, h('input', {type: 'checkbox', id, checked: !!on}), h('label', {for: id}, l));
+  const build = () => {
+    const t = type.value, x = [];
+    if (t === 'score') x.push(input('d-formula', 'Modifier formula', f.formula ?? 'floor((value - 10) / 2)'));
+    if (t === 'calc' || t === 'skill') x.push(input('d-formula', 'Formula', f.formula ?? '', 'Like 10 + dex_mod'));
+    if (t === 'skill') x.push(input('d-bonus', 'Proficiency bonus', f.bonus ?? 'prof', 'A short name or number'));
+    if (t === 'skill') x.push(labelled('Ranks', h('input', {id: 'd-ranks', type: 'number', min: 0, max: 100, value: f.ranks || 0}), 'Highest rank, or 0 to use proficient and expertise'));
+    if (t === 'calc') x.push(tick('d-sign', 'Show a plus sign', f.sign));
+    if (t === 'tracker') x.push(tick('d-big', 'Change by any amount', f.big), tick('d-refill', 'Refill when resting', f.refill), input('d-down', 'Down button', f.down || 'Minus'), input('d-up', 'Up button', f.up || 'Plus'));
+    if (t === 'choice') x.push(area('d-options', 'Choices', (f.options || []).map(o => o.label + (o.formula ? ' = ' + o.formula : '')).join('\n'), 'One per line. For formulas: Wisdom = wis_mod'));
+    if (t === 'totals') x.push(area('d-refs', 'Short names to show', (f.refs || []).join('\n'), 'One per line. End one with ? to hide it while it is empty.'));
+    if (t === 'list') x.push(input('d-item', 'One of these is called', f.item || 'item'), area('d-cols', 'Values in each', (f.cols || [{label: 'Name', type: 'text'}, {label: 'Notes', type: 'notes'}]).map(c => c.label + ': ' + c.type + (c.flag ? ', ' + c.flag : '')).join('\n'),
+      'One per line, name first. Kinds: text, number, checkbox, notes, roll. Add \u201cshow\u201d to see it in the list, \u201cgroup\u201d to make headings from it, or \u201ccount\u201d for plus and minus buttons.'));
+    settings.replaceChildren(...x); settings.hidden = !x.length; keyBox.hidden = ['notes', 'totals'].includes(t);
+  };
+  type.onchange = build; build();
+  const known = [...allFields().flatMap(names), ...allFields().filter(x => x.type === 'list').map(x => [x.key, x.label + ' list'])];
+  const extra = field && ['calc', 'score', 'skill'].includes(f.type) && labelled('Extra bonus', h('input', {id: 'd-extra', type: 'number', step: 'any', value: f.extra || 0}));
+  const lv = field && f.type === 'skill' && labelled(f.ranks ? 'Ranks now' : 'Proficiency', h('select', {id: 'd-level'}, levels(f).map(([v, t]) => h('option', {value: v, selected: +v === f.level}, t))));
+  const val0 = field && ['number', 'score'].includes(f.type) && labelled('Value', h('input', {id: 'd-value', type: 'number', step: 'any', value: f.value}));
+  // For something that exists, the technical settings are folded away.
+  const rest = [settings, labelled('Where', where), posBox, keyBox], more = field ? [h('details', {id: 'd-more', open: ['list', 'totals', 'tracker', 'choice'].includes(field.type)}, h('summary', {}, 'More settings'), ...rest)] : rest;
+  openDialog(field ? 'Edit ' + field.label : 'Add value', [labelled('Label', name), val0, lv, extra, field ? null : labelled('Kind', type), ...more,
+    h('details', {}, h('summary', {}, 'All short names'), h('ul', {}, known.map(([n, l]) => h('li', {}, n + ': ' + l))))].filter(Boolean), () => {
+    const t = type.value, val = id => $(id).value.trim(), n = {...f, type: t, label: name.value.trim()};
+    if (!n.label) return ['Type a label.', 'd-name'];
+    if ($('d-extra')) n.extra = num($('d-extra').value) || 0;
+    if ($('d-level')) n.level = +$('d-level').value;
+    if ($('d-value')) n.value = num($('d-value').value);
+    const others = allFields().filter(x => x !== field), used = new Set(others.flatMap(x => [x.key, ...names(x).map(y => y[0])]));
+    const clash = k => [[k], ...names({...n, key: k})].some(([x]) => used.has(x));
+    let k = key.value.trim().toLowerCase();
+    if (k && !keyBox.hidden) {
+      if (!/^[a-z_][a-z0-9_]*$/.test(k) || slug(k) === 'v_' + k) return ['Start the short name with a letter. Use letters, numbers and underscores.', 'd-key'];
+      if (clash(k)) return ['That short name is taken.', 'd-key'];
+    } else { const base = slug(n.label); k = base; for (let i = 2; clash(k); i++) k = base + '_' + i; }
+    n.key = k;
+    for (const p of ['formula', 'bonus', 'item', 'down', 'up']) if ($('d-' + p)) n[p] = val('d-' + p);
+    if ($('d-ranks')) n.ranks = Math.floor(+$('d-ranks').value) || 0;
+    for (const p of ['sign', 'big', 'refill']) if ($('d-' + p)) n[p] = $('d-' + p).checked;
+    if (t === 'totals') n.refs = val('d-refs').toLowerCase().split(/[\s,]+/).filter(Boolean);
+    if (t === 'choice') {
+      n.options = val('d-options').split('\n').map(l => { const i = l.indexOf('='); return {label: (i < 0 ? l : l.slice(0, i)).trim(), formula: i < 0 ? '' : l.slice(i + 1).trim()}; }).filter(o => o.label);
+      if (!n.options.length) return ['Type at least one choice.', 'd-options'];
+    }
+    if (t === 'list') {
+      const old = f.cols || [], cols = [], taken = new Set();
+      for (const l of val('d-cols').split('\n').map(x => x.trim()).filter(Boolean)) {
+        const i = l.lastIndexOf(':'), [ty, flag = ''] = i < 0 ? ['text'] : l.slice(i + 1).toLowerCase().split(',').map(x => x.trim()), label = (i < 0 ? l : l.slice(0, i)).trim();
+        if (!label || !COLTYPES.includes(ty) || !['', 'show', 'group', 'count'].includes(flag) || (flag === 'count' && ty !== 'number')) return ['This line doesn\u2019t work: ' + l, 'd-cols'];
+        cols.push({label, type: ty, flag});
+      }
+      if (!cols.length || cols[0].type !== 'text') return ['The first line has to be text, like Name: text', 'd-cols'];
+      // Match by label, then by line, so renaming a line keeps what was typed in it.
+      cols.forEach(c => { const o = old.find(x => x.label === c.label && !taken.has(x.id)); if (o) { c.id = o.id; taken.add(o.id); } });
+      cols.forEach((c, i) => { if (!c.id && old.length === cols.length && !taken.has(old[i].id)) { c.id = old[i].id; taken.add(c.id); } c.id = c.id || uid(); });
+      n.cols = cols;
+    }
+    n.id = field ? field.id : uid();
+    const done = cleanField(n), tabs = allTabs(), before = tabs.map(x => x.fields.slice()), at = +$('d-pos').value;
+    home.fields = home.fields.filter(x => x !== field); places[+where.value].t.fields.splice(at, 0, done);
+    const get = evaluator(), test = (id, fn) => { try { fn(); } catch (e) { return ['That doesn\u2019t work: ' + e.message + '.', id]; } };
+    let bad = null;
+    if (t === 'score') bad = test('d-formula', () => get(k + '_mod'));
+    if (t === 'skill') bad = test('d-bonus', () => compute(done.bonus, get));
+    if (!bad && (t === 'calc' || t === 'skill')) bad = test('d-formula', () => get(k));
+    if (t === 'choice') for (const o of done.options) if (o.formula) bad = bad || test('d-options', () => compute(o.formula, get));
+    if (t === 'totals') for (const r of done.refs.map(x => x.replace(/\?$/, ''))) if (!allFields().some(x => x.type === 'list' && x.key === r)) bad = bad || test('d-refs', () => { if (!get.field(r)) get(r); });
+    if (bad) { tabs.forEach((x, i) => { x.fields = before[i]; }); return bad; }
+    touch(); closeDialog(); draw(back || 'f-' + done.id + '-edit'); say((field ? 'Saved ' : 'Added ') + done.label + '.');
+  }, field ? 'Save' : 'Add', field && btn('Delete', () => {
+    const i = home.fields.indexOf(field), sid = cur.id; home.fields.splice(i, 1); touch(); closeDialog();
+    setUndo('delete of ' + field.label, () => { home.fields.splice(Math.min(i, home.fields.length), 0, field); touch(sid); });
+    draw('undo'); say('Deleted ' + field.label + '.');
+  }, {class: 'danger'}));
+}
+
+/* ---------- Display ---------- */
+const prefs = {theme: 'system', size: '100', spacing: false, big: false};
+try { Object.assign(prefs, JSON.parse(load('sheet2-display') || '{}')); } catch (e) { /* defaults */ }
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function applyPrefs() {
+  const r = document.documentElement;
+  r.dataset.theme = prefs.theme !== 'system' ? prefs.theme : dark.matches ? 'dark' : 'light';
+  r.style.fontSize = prefs.size + '%'; r.toggleAttribute('data-big', +prefs.size >= 150); r.dataset.spacing = prefs.spacing ? 'wide' : '';
+}
+function setPref(k, v) { prefs[k] = v; applyPrefs(); store('sheet2-display', JSON.stringify(prefs)); }
+function display() {
+  const sel = (id, label, k, opts) => h('div', {class: 'line'}, h('label', {for: id}, label), h('select', {id, onchange: e => setPref(k, e.target.value)}, opts.map(([v, t]) => h('option', {value: v, selected: prefs[k] === v}, t))));
+  return [h('h2', {}, 'Display'), h('div', {class: 'grid'}, sel('theme', 'Colors', 'theme', [['system', 'Same as device'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'High contrast']]),
+    sel('size', 'Text size', 'size', [['100', 'Normal'], ['125', 'Large'], ['150', 'Larger'], ['200', 'Largest']]),
+    h('div', {class: 'line'}, h('label', {for: 'spacing'}, 'Extra text spacing'), h('input', {type: 'checkbox', id: 'spacing', checked: prefs.spacing, onchange: e => setPref('spacing', e.target.checked)})))];
+}
+dark.addEventListener('change', applyPrefs); applyPrefs();
+
+/* ---------- Start: open the last sheet used ---------- */
+readLocal();
+if (!location.hash && book.has(load('sheet2-last'))) history.replaceState(null, '', '#/' + load('sheet2-last'));
+draw(); sync();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+</script>
+</body>
+</html>

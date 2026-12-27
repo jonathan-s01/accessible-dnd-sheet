@@ -1,0 +1,26 @@
+name: sheets
+services:
+  sheets:
+    image: node:22-trixie-slim
+    container_name: sheets
+    restart: unless-stopped
+    network_mode: host # keeps the real address of each visitor, so the allowed list works
+    user: "1000:1000"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    working_dir: /app
+    command: node server.js
+    environment:
+      # These come from a .env file next to this one. See README.
+      HOST: ${SHEETS_HOST:-127.0.0.1}
+      PORT: "3240"
+      DATA_DIR: /data
+      TRUSTED_PROXY: ${SHEETS_PROXY:-}
+      ALLOWED_NETWORKS: ${SHEETS_NETWORKS:-127.0.0.0/8}
+      ORIGIN: ${SHEETS_ORIGIN:-}
+    volumes:
+      - ./server.js:/app/server.js:ro
+      - ./public:/app/public:ro
+      - ./data:/data
