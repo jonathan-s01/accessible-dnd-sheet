@@ -10,7 +10,7 @@ self.addEventListener('fetch', e => {
     }));
     return;
   }
-  if (e.request.mode !== 'navigate') return;
+  if (e.request.mode !== 'navigate' || new URL(e.request.url).pathname !== '/') return; // only the app itself is kept
   e.respondWith((async () => {
     const cache = await caches.open('app');
     try {

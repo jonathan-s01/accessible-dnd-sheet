@@ -400,11 +400,11 @@ const blankTemplate = () => ({pages: [{title: 'Main', tabs: [{title: 'Main', fie
 const str = (v, d = '') => typeof v === 'string' ? v : typeof v === 'number' && Number.isFinite(v) ? String(v) : d;
 const num = v => v === '' || v == null || !Number.isFinite(+v) ? '' : +v;
 const arr = v => (Array.isArray(v) ? v : []).filter(x => x && typeof x === 'object');
-const goodId = v => typeof v === 'string' && /^[a-z0-9_]{1,60}$/i.test(v) ? v : uid();
+const goodId = v => typeof v === 'string' && /^[a-z0-9_]{1,60}$/i.test(v) && v !== '__proto__' ? v : uid();
 function cleanField(f) {
   if (!Object.hasOwn(TYPES, f.type)) throw Error('It has a kind of value this app doesn\u2019t know.');
   const label = str(f.label).trim() || 'Untitled', t = f.type;
-  const o = {id: goodId(f.id), type: t, label, key: /^[a-z_]\w*$/.test(f.key) ? f.key : slug(label)};
+  const o = {id: goodId(f.id), type: t, label, key: typeof f.key === 'string' && /^[a-z_]\w*$/.test(f.key) ? f.key : slug(label)};
   if (['text', 'notes', 'choice'].includes(t)) o.value = str(f.value);
   if (['number', 'tracker', 'score'].includes(t)) o.value = num(f.value);
   if (t === 'check') o.value = f.value === true;
@@ -470,12 +470,16 @@ function clean(raw, name) {
    Each sheet is kept on this device and on the server. rev is the server's number for the version we started from. */
 const LOCAL = location.protocol === 'file:', PRE = 'sheet2:', GONE = 'sheet2-deleted';
 const book = new Map(); // id -> {rev, dirty, sheet, edits}
-let offline = false, noStore = false, syncing = null, again = false, timer, needsDraw = false;
+let offline = false, noStore = false, syncing = null, again = false, told = false, timer, needsDraw = false;
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); return true; } catch (e) { return false; } };
 const load = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const gone = () => { try { return JSON.parse(load(GONE)) || []; } catch (e) { return []; } };
 function keep(id) {
   const b = book.get(id);
+  if (b.missed) { // another tab has changes that this one never showed: keep both
+    const n = uid(), other = b.missed.sheet; b.missed = null; other.name += ' (other copy)'; book.set(n, {rev: 0, dirty: true, edits: 0, sheet: other}); keep(n);
+    setTimeout(() => say('This sheet was also changed in another tab. That version is saved as ' + other.name + '.'));
+  }
   const ok = store(PRE + id, JSON.stringify({rev: b.rev, dirty: b.dirty, sent: b.sent, sheet: b.sheet}));
   if (!ok && !noStore && (LOCAL || offline)) say('Changes can\u2019t be kept on this device right now.');
   noStore = !ok;
@@ -492,36 +496,41 @@ function touch(id = cur.id) {
 }
 async function api(method, id, data) {
   const text = data && JSON.stringify(data);
+  if (text && new Blob([text]).size > 5e6) throw Object.assign(Error('Too large'), {status: 413}); // the server's limit; it can hang up before it answers
   const r = await fetch('/api/sheets' + (id ? '/' + id : ''), {method, body: text, headers: {'X-Sheets': '1', 'Content-Type': 'application/json'}, keepalive: !!text && text.length < 20000, signal: AbortSignal.timeout(10000)});
-  if (r.status >= 400 && r.status !== 409 && r.status !== 404) throw Error('Server said ' + r.status);
+  if (r.status >= 400 && r.status !== 409 && r.status !== 404) throw Object.assign(Error('Server said ' + r.status), {status: r.status});
   return {status: r.status, data: await r.json()};
 }
 function sync() {
   if (LOCAL) return Promise.resolve();
   if (syncing) { again = true; return syncing; }
   clearTimeout(timer);
-  return syncing = doSync().then(() => { if (offline) { offline = false; say('Connected. Everything is saved.'); } }, e => {
-    if (!offline) { offline = true; say('Not connected. Changes are kept on this device.'); }
+  return syncing = doSync().then(() => { if (offline) { offline = false; if (!told) say('Connected. Everything is saved.'); } }, e => {
+    if (!offline) { offline = true; say(noStore ? 'Not connected, and changes can\u2019t be kept on this device right now.' : 'Not connected. Changes are kept on this device.'); }
   }).finally(() => { syncing = null; if (again) { again = false; sync(); } });
 }
 async function doSync() {
+  told = false; // true once something was said that "Connected" must not replace
   for (const id of gone()) { await api('DELETE', id); store(GONE, JSON.stringify(gone().filter(x => x !== id))); const b = book.get(id); if (b) { b.rev = 0; b.dirty = true; keep(id); } }
   for (const [id, b] of [...book]) {
-    if (!b.dirty) continue;
+    if (!b.dirty || b.refused === b.edits) continue;
     // Remember the number of each save until it is answered: if the page closes first, we can still recognise it as ours.
     const edits = b.edits, save = uid(); b.sent = [...(b.sent || []), save].slice(-50); keep(id);
-    const r = await api('PUT', id, {rev: b.rev, save, sheet: b.sheet});
+    const r = await api('PUT', id, {rev: b.rev, save, sheet: b.sheet}).catch(e => { if (e.status === 413) return null; throw e; });
+    if (!r) { // too large: wait for the next change, and let the other sheets sync
+      b.refused = edits; told = true; say(b.sheet.name + ' is too large for the server. ' + (noStore ? 'It can\u2019t be kept on this device either. Save it to a file in Options.' : 'It is only on this device.')); continue;
+    }
     if (book.get(id) !== b) continue;
     if (r.status === 409 && r.data.rev && b.sent.includes(r.data.save)) { b.rev = r.data.rev; keep(id); again = true; }
     else if (r.status === 409 && r.data.rev) { // changed on another device too: keep both
-      const mine = uid();
+      const mine = uid(); let theirs = null; try { theirs = clean(r.data.sheet); } catch (e) { console.error('Could not read sheet', id); }
       // The copy keeps the object that is on screen, so anything being typed right now lands in it.
       b.sheet.name += ' (other copy)'; Object.assign(b, {rev: 0, dirty: true, sent: []}); book.set(mine, b); keep(mine);
-      book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: clean(r.data.sheet)}); keep(id);
+      if (theirs) { book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: theirs}); keep(id); } else { book.delete(id); store(PRE + id, null); }
       if (run && run.sheet === id) { run.sheet = mine; keepRun(); }
       if (cur.id === id) { cur.id = mine; history.replaceState(null, '', location.hash.replace(id, mine)); }
       setUndo('', null);
-      needsDraw = true; again = true;
+      needsDraw = true; again = told = true;
       say('This sheet was also changed on another device. Your version is saved as ' + book.get(mine).sheet.name + '.');
     } else if (r.status === 409) { b.rev = 0; again = true; }
     else if (r.status === 200) { b.rev = r.data.rev; b.sent = []; if (b.edits === edits) b.dirty = false; keep(id); }
@@ -534,18 +543,40 @@ async function doSync() {
     if (id === cur.id && busy()) continue; // never swap a sheet under someone who is typing
     const r = await api('GET', id);
     if ((id === cur.id && busy()) || r.status !== 200 || (book.get(id) && book.get(id).dirty) || gone().includes(id)) continue;
-    try { book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: clean(r.data.sheet)}); keep(id); if (id === cur.id) setUndo('', null); needsDraw = true; } catch (e) { console.error('Could not read sheet', id); }
+    try { book.set(id, {rev: r.data.rev, dirty: false, edits: 0, sheet: clean(r.data.sheet)}); keep(id); replaced(id); } catch (e) { console.error('Could not read sheet', id); }
   }
-  for (const [id, b] of [...book]) if (!have.has(id) && !b.dirty && b.rev) { book.delete(id); store(PRE + id, null); needsDraw = true; }
+  for (const [id, b] of [...book]) if (!have.has(id) && !b.dirty && b.rev && !(id === cur.id && busy())) { book.delete(id); store(PRE + id, null); needsDraw = true; }
   redrawIfIdle();
 }
 /* New data from elsewhere waits until nobody is typing. */
 const busy = () => $('dlg').open || document.activeElement.matches('input,textarea,select');
 function redrawIfIdle() {
-  const a = document.activeElement;
-  if (!needsDraw || busy()) return;
-  needsDraw = false; const id = a && a.id; draw(); if (id && $(id)) $(id).focus();
+  if (busy()) return;
+  const b = book.get(cur.id); if (b && b.missed && !b.dirty) follow(cur.id, b.missed);
+  if (needsDraw) redraw();
 }
+function redraw() { // keeps the place: most buttons have no id, so those are found again by their text
+  const a = document.activeElement, id = a.id, text = a.matches('button,a,summary') && a.textContent; draw();
+  const x = id ? $(id) : text && [...document.querySelectorAll(a.tagName)].find(y => y.textContent === text); if (x) x.focus();
+}
+/* A sheet was swapped for a newer one. Redraw at once, so nothing gets typed into the old one. */
+function replaced(id) {
+  if (id === undoOn) setUndo('', null);
+  if (id === cur.id || !cur.id) { needsDraw = true; redrawIfIdle(); }
+}
+/* Another tab saved or deleted a sheet. Follow it, unless something is half typed here. */
+function follow(id, d) {
+  if (d) book.set(id, d); else book.delete(id);
+  replaced(id); if (needsDraw && id === cur.id) redraw();
+}
+addEventListener('storage', e => {
+  if (!e.key || !e.key.startsWith(PRE)) return;
+  const id = e.key.slice(PRE.length), b = book.get(id); let d = null;
+  try { if (e.newValue) { const x = JSON.parse(e.newValue); d = {rev: +x.rev || 0, dirty: !!x.dirty, sent: Array.isArray(x.sent) ? x.sent : [], sheet: clean(x.sheet), edits: 0}; } } catch (err) { return; }
+  if (b && d && JSON.stringify(b.sheet) === JSON.stringify(d.sheet)) { Object.assign(b, {rev: d.rev, dirty: d.dirty, sent: d.sent, missed: null}); return; }
+  if (b && id === cur.id && ($('dlg').open || (document.hasFocus() && busy()))) b.missed = d && d.dirty ? d : null;
+  else if (b || d) follow(id, d);
+});
 addEventListener('focusout', () => setTimeout(redrawIfIdle, 50));
 addEventListener('online', sync);
 document.addEventListener('visibilitychange', sync);
@@ -895,6 +926,7 @@ function addMissing() {
 }
 const filePicker = () => h('input', {type: 'file', id: 'file', accept: '.json,application/json', hidden: true, onchange: async e => {
   const file = e.target.files[0]; if (!file) return;
+  e.target.value = ''; // so the same file can be picked again
   try { const s = clean(JSON.parse(await file.text())); addSheet(s, 'Opened ' + s.name + '.'); }
   catch (err) { say('That file didn\u2019t open. ' + (err instanceof SyntaxError ? 'It is not a sheet.' : err.message)); }
 }});
@@ -963,7 +995,7 @@ function guidePage(gid, at) {
       h('h2', {id: 'step-h', tabindex: -1}, 'What changed?'), h('div', {class: 'grid'}, boxes.map((b, i) => h('div', {class: 'row', style: 'min-height:2.75rem'}, b, h('label', {for: b.id}, g.steps[i].title)))),
       h('div', {class: 'row', style: 'margin-top:.7rem'}, btn('Next', () => {
         const picked = boxes.flatMap((b, i) => b.checked ? [i] : []);
-        if (level && num(level.value) !== '') { run.level = num(level.value); lv.value = run.level; touch(); }
+        if (level && num(level.value) !== '') { if (run.level !== num(level.value)) delete run.clv; run.level = num(level.value); lv.value = run.level; touch(); }
         if (!picked.length && !level) { say('Pick at least one.'); return; }
         run.picked = picked; keepRun(); to(screens(g, picked).length ? '1' : 'review');
       }, {class: 'main'}), btn('Stop', stop))]};
@@ -1227,8 +1259,8 @@ function restDialog() {
 }
 
 /* ---------- Undo ---------- */
-let undoAction = null;
-function setUndo(label, fn) { undoAction = fn; const u = $('undo'); u.hidden = !fn; u.replaceChildren('Undo', vh(' ' + label)); u.dataset.label = label; $('bar').classList.toggle('none', !fn && !$('status').textContent); }
+let undoAction = null, undoOn = null; // undoOn: the sheet it belongs to
+function setUndo(label, fn) { undoAction = fn; undoOn = fn && cur.id; const u = $('undo'); u.hidden = !fn; u.replaceChildren('Undo', vh(' ' + label)); u.dataset.label = label; $('bar').classList.toggle('none', !fn && !$('status').textContent); }
 $('undo').onclick = () => { const fn = undoAction, label = $('undo').dataset.label; setUndo('', null); const to = fn(); if (to) go(to); else draw('h1'); say('Undid ' + label + '.'); };
 
 /* ---------- Dialogs ---------- */
@@ -1371,6 +1403,7 @@ function fieldDialog(field, back) {
     if (t === 'choice') for (const o of done.options) if (o.formula) bad = bad || test('d-options', () => compute(o.formula, get));
     if (t === 'totals') for (const r of done.refs.map(x => x.replace(/\?$/, ''))) if (!allFields().some(x => x.type === 'list' && x.key === r)) bad = bad || test('d-refs', () => { if (!get.field(r)) get(r); });
     if (bad) { tabs.forEach((x, i) => { x.fields = before[i]; }); return bad; }
+    if (field) setUndo('', null); // an older undo would act on the value this one replaced
     touch(); closeDialog(); draw(back || 'f-' + done.id + '-edit'); say((field ? 'Saved ' : 'Added ') + done.label + '.');
   }, field ? 'Save' : 'Add', field && btn('Delete', () => {
     const i = home.fields.indexOf(field), sid = cur.id; home.fields.splice(i, 1); touch(); closeDialog();

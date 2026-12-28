@@ -19,7 +19,8 @@ const file = id => path.join(dirs.sheets, id + '.json');
 const read = id => { try { return JSON.parse(fs.readFileSync(file(id), 'utf8')); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
 function write(to, text) {
   const tmp = to + '.tmp', fd = fs.openSync(tmp, 'w');
-  try { fs.writeSync(fd, text); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+  try { fs.writeFileSync(fd, text); fs.fsyncSync(fd); } // writeSync alone can stop partway on a full disk
+  finally { fs.closeSync(fd); }
   fs.renameSync(tmp, to);
 }
 // The first change each day keeps a copy of how the sheet was before it.
